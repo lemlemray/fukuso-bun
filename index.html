@@ -26,6 +26,7 @@ input:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(168
 .row{display:flex;gap:10px}.row>*{flex:1}.btn{border:1px solid var(--ink);background:var(--ink);color:#fff8ea;padding:14px 16px;border-radius:2px;letter-spacing:.12em;font-weight:700;min-height:52px}
 .btn.secondary{background:transparent;color:var(--ink)}.btn.red{background:var(--red);border-color:var(--red)}.btn:disabled{opacity:.38;cursor:not-allowed}
 .join{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}#code{text-transform:uppercase;letter-spacing:.35em;font-size:20px;text-align:center}
+.demo{margin:18px 0 8px;border:2px solid var(--ink);background:#171512;box-shadow:0 14px 36px rgba(60,45,25,.18)}.demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;color:#fff8ea}.demo-head strong{font-size:19px;letter-spacing:.08em}.demo-head span{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.14em;color:#d8c9ad}.demo video{display:block;width:100%;aspect-ratio:16/9;background:#171512}.demo p{margin:0;padding:10px 14px 13px;color:#d8c9ad;font-size:13px;line-height:1.65}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.how div{border-top:2px solid var(--ink);padding:10px 2px;font-size:13px;line-height:1.65}.how b{display:block;font-size:22px;color:var(--red);font-weight:500}
 .note,.muted{color:var(--muted);font-size:13px;line-height:1.7}.err{color:var(--red);min-height:1.5em;font-size:14px}
 details{font-size:14px;line-height:1.8;color:#554b3f}summary{cursor:pointer;letter-spacing:.1em}
@@ -230,6 +231,14 @@ function renderHome(error=""){
  <section class="hero"><h1>説明するな。<br><em>重ねて</em>伝えよ。</h1>
  <div class="venn"><i></i><i></i><i></i><i></i><b>一文</b></div>
  <p>二つのスマホで遊ぶ、ハイコンテクストの対戦。あなただけに六つの文脈が渡されます。関係、過去、いま、もの、本音、制約。それを46文字以内の一文に捉えてください。</p></section>
+ <section class="demo" aria-label="デモ動画">
+  <div class="demo-head"><strong>▶ まず、デモ動画を見る</strong><span>30秒</span></div>
+  <video controls playsinline preload="metadata" poster="demo-poster.jpg">
+   <source src="demo.mp4" type="video/mp4">
+   お使いのブラウザでは動画を再生できません。
+  </video>
+  <p>二台のスマホで部屋に入り、六つの文脈を一文に重ね、相手が読み取り、重なりが点になるまでを一幕で見せます。</p>
+ </section>
  <div class="how"><div><b>一</b><span>六つの文脈を受け取る。相手には見えません。</span></div><div><b>二</b><span>説明を並べず、一つの場面に重ねて一文を書く。</span></div><div><b>三</b><span>相手が読み取れた文脈と、その重なりが多いほど高得点。</span></div></div>
  <section class="panel">
   <label for="name">名前</label><input id="name" maxlength="10" autocomplete="name" placeholder="あなた">
