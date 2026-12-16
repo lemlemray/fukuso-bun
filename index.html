@@ -163,7 +163,7 @@ const clampName=s=>(String(s||"").trim().slice(0,10)||"あなた");
 let myId=sessionStorage.getItem("fukuso-id"); if(!myId){myId=Math.random().toString(36).slice(2,10);sessionStorage.setItem("fukuso-id",myId)}
 let mode=null,myIndex=0,myName="あなた",guestId=null,guestName="",roomCode="",state=null,started=false;
 let clients=[],ntfyES=null,msgCounter=0,seenMsg={},joinTimer=null,waitTimer=null,stateTimer=null,pending=null,pendingTimer=null;
-let selected=new Set(), localKey="";
+let selected=new Set(), localKey="", draft="", draftKey="";
 function seeded(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
 function shuffle(a,rnd){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function candidates(sceneIdx,seed){
@@ -292,7 +292,12 @@ function renderHome(error=""){
  app.innerHTML=header()+`
  <section class="hero"><h1>説明するな。<br><em>重ねて</em>伝えよ。</h1>
  <div class="venn"><i></i><i></i><i></i><i></i><b>一文</b></div>
- <p>二つのスマホで遊ぶ、ハイコンテクストの対戦。あなただけに六つの文脈が渡されます。関係、過去、いま、もの、本音、制約。カードの言葉を並べるのではなく、六つのことが一つの場面として伝わる46文字以内の文を、一つ書いてください。時間制限はありません。</p></section>
+ <p>二つのスマホで遊ぶ、ハイコンテクストのゲーム。あなただけに六つの文脈が渡されます。関係、過去、いま、もの、本音、制約。カードの言葉を並べるのではなく、六つのことが一つの場面として伝わる46文字以内の文を、一つ書いてください。時間制限はありません。</p></section>
+ <section class="mission"><p class="job">協力なの？　対戦なの？</p>
+ <p><b>両方です。</b></p>
+ <p><b>1つの文では、協力です。</b>相手が当てると、書いた人にも読んだ人にも点が入ります。相手を困らせると、二人とも点が減ります。</p>
+ <p><b>5幕の合計では、対戦です。</b>点が多い人の勝ちです。</p>
+ <p>つまり、相手を困らせるゲームではありません。<b>「どれだけ伝わったか」を競うゲーム</b>です。</p></section>
  <section class="demo" aria-label="デモ動画">
   <div class="demo-head"><strong>▶ まず、デモ動画を見る</strong><span>2分23秒・小学生にもわかる声の説明</span></div>
   <video controls playsinline preload="metadata" poster="demo-poster.jpg">
@@ -301,13 +306,13 @@ function renderHome(error=""){
   </video>
   <p>音を出して見てください。AさんとBさんのスマホを並べ、カードが出るところから当てるまでを、声の言葉で一つずつ説明します。</p>
  </section>
- <div class="how"><div><b>一</b><span>六つの文脈を受け取る。相手には見えません。</span></div><div><b>二</b><span>六つのことが伝わる一つの場面を、46文字以内で書く。時間制限なし。</span></div><div><b>三</b><span>相手が読み取れた文脈と、その重なりが多いほど高得点。</span></div></div>
+ <div class="how"><div><b>一</b><span>六つの文脈を受け取る。相手には見えません。</span></div><div><b>二</b><span>六つのことが伝わる一つの場面を、46文字以内で書く。時間制限なし。</span></div><div><b>三</b><span>相手が当てると二人とも点が入る。5幕の合計で勝敗が決まる。</span></div></div>
  <section class="panel">
   <label for="name">名前</label><input id="name" maxlength="10" autocomplete="name" placeholder="あなた">
   <div style="height:14px"></div><button class="btn red" id="create" style="width:100%">部屋を作る</button>
   <div class="join"><label for="code">相手の部屋コード</label><div class="row"><input id="code" maxlength="4" value="${esc(room)}" autocapitalize="characters" placeholder="ABCD"><button class="btn" id="join">入る</button></div></div>
   <p class="err" id="err">${esc(error)}</p>
-  <details><summary>得点の仕組み</summary><p>相手に伝わった文脈は一つ3点。伝わった文脈同士に輻輳の線があると、一つの重なりにつき2点。三つ以上を短く捉えると圧縮点も付きます。読む側は正解一つ2点、読み違えは−1点。全5幕です。</p><p>ウェブのゲームなので、対戦中は二台とも画面を開いたままにしてください。</p></details>
+  <details><summary>得点の仕組み</summary><p>1つの文では協力です。相手が当てると、書いた人にも読んだ人にも点が入ります。5幕の合計では対戦で、点が多い人の勝ちです。</p><p>相手に伝わった文脈は一つ3点。伝わった文脈同士に輻輳の線があると、一つの重なりにつき2点。三つ以上を短く捉えると圧縮点も付きます。読む側は正解一つ2点、読み違えは−1点。全5幕です。</p><p>ウェブのゲームなので、対戦中は二台とも画面を開いたままにしてください。</p></details>
  </section><p class="footer">SIX CONTEXTS · ONE SENTENCE · ANOTHER MIND</p>`;
  enhanceScreen();
  $("#create").onclick=()=>startOnline("host");
@@ -342,24 +347,31 @@ function render(){
  if(!state)return;
  const key=state.seed+"-"+state.round+"-"+state.phase;
  const phaseChanged=key!==localKey;
+ const scrollY=window.scrollY, wasTyping=document.activeElement&&document.activeElement.id==="sentence";
+ const caret=wasTyping?document.activeElement.selectionStart:null;
  if(phaseChanged){localKey=key;selected=new Set()}
  if(state.phase==="write")renderWrite();
  else if(state.phase==="read")renderRead();
  else if(state.phase==="reveal")renderReveal();
  else renderFinal();
  enhanceScreen();
+ if(!phaseChanged){window.scrollTo(0,scrollY);
+  if(wasTyping){const ta=$("#sentence");if(ta){ta.focus();try{ta.setSelectionRange(caret,caret)}catch(e){}}}}
  if(phaseChanged)phaseShow(state.phase);
 }
 function renderWrite(){
  const mine=state.sentences[myIndex]!=null||(pending&&pending.kind==="sentence");
  if(mine){app.innerHTML=header()+scorebar()+`<section class="panel wait"><div class="big">封</div><h2>一文を封じました</h2><div class="pulse"></div><p class="muted">${esc(state.names[1-myIndex])}さんが、六つの文脈と格闘しています。</p></section>`;return}
  const sc=SCENES[state.scenes[myIndex]];
+ const dkey=state.seed+"-"+state.round;
+ if(draftKey!==dkey){draftKey=dkey;draft=""}
  app.innerHTML=header()+scorebar()+`
  <div class="kicker">WRITE · あなただけの六文脈</div><h2>6枚のないしょを、<br>1つの文にしてください。</h2>
  <section class="mission"><p class="job">あなたの仕事</p>
  <p>下の6枚は、<b>あなただけに見える「ないしょのカード」</b>です。相手には見えません。</p>
  <p>カードの言葉をそのまま並べるのではなく、<b>6つのことが一つの場面として伝わる、46文字以内の文を1つ</b>書いてください。</p>
  <p><b>書くのは、説明文ではありません。</b>その場面の中にいる人が言いそうな一言か、小説から切り取ったような一行です。台詞でも、場面の描写でも、手紙の一行でもかまいません。</p>
+ <p><b>協力と対戦、両方です。</b>この1つの文では協力で、相手が当てると書いたあなたにも読んだ相手にも点が入ります。困らせると二人とも点が減ります。5幕の合計では対戦で、点が多い人の勝ちです。</p>
  <p>相手は、あなたの文だけを読んで、12個の中から本当の6枚を当てます。<b>時間制限はありません。</b>ゆっくり考えて大丈夫です。</p>
  <div class="example"><b>例</b>　カードが「雨／傘がない／友だちを待っている」なら<br><span class="good">○ 雨の校門で、傘のない僕は、君が来るまで待っていた。</span><br><span class="bad">× 雨です。傘がありません。友だちを待っています。（カードを並べただけ）</span></div></section>
  <p class="muted">場面の芯は「${esc(sc[0])}」。題名そのものを書く必要はありません。</p>
@@ -367,11 +379,11 @@ function renderWrite(){
  <label>輻輳の線　両端が伝わると重なりになる</label>
  <div class="links">${EDGES.map(([a,b])=>`<span>${a+1} ― ${b+1}</span>`).join("")}</div>
  <label for="sentence">あなたが書く文　46文字以内・時間制限なし</label>
- <textarea id="sentence" maxlength="80" placeholder="6つのことが伝わる、一つの場面を書いてください。"></textarea>
+ <textarea id="sentence" maxlength="80" placeholder="6つのことが伝わる、一つの場面を書いてください。">${esc(draft)}</textarea>
  <div class="count"><span>短く、深く。急がなくて大丈夫です。</span><b id="count">0 / ${LIMIT}</b></div>
  <button class="btn red" id="submit" style="width:100%" disabled>この一文を封じる</button>`;
  const ta=$("#sentence"),btn=$("#submit");
- const upd=()=>{const n=chars(ta.value);$("#count").textContent=n+" / "+LIMIT;$("#count").classList.toggle("over",n>LIMIT);btn.disabled=n<4||n>LIMIT};
+ const upd=()=>{draft=ta.value;const n=chars(ta.value);$("#count").textContent=n+" / "+LIMIT;$("#count").classList.toggle("over",n>LIMIT);btn.disabled=n<4||n>LIMIT};
  ta.addEventListener("input",upd);upd();
  btn.onclick=()=>doAction({kind:"sentence",round:state.round,sentence:ta.value.trim()});
 }
@@ -382,11 +394,11 @@ function renderRead(){
  app.innerHTML=header()+scorebar()+`
  <div class="kicker">READ · ${esc(state.names[other])}の一文</div><h2>書かれていないものを、<br>読み取れ。</h2>
  <div class="sentence">${esc(state.sentences[other])}</div>
- <p class="muted">あなたの仕事は、この文だけから、相手の「ないしょのカード」6枚を当てることです。下の12個のうち本当のカードは6個、まちがいのカードも6個あります。合っていると思うものを最大6つ選んでください。時間制限はありません。読み違えは−1点です。</p>
+ <p class="muted">あなたの仕事は、この文だけから、相手の「ないしょのカード」6枚を当てることです。下の12個のうち本当のカードは6個、まちがいのカードも6個あります。合っていると思うものを最大6つ選んでください。当てると、あなたにも書いた相手にも点が入ります。この1つの文では協力、5幕の合計では対戦です。時間制限はありません。読み違えは−1点です。</p>
  <div class="candidates">${cands.map(c=>`<button class="cand ${selected.has(c.id)?"sel":""}" data-id="${c.id}">${esc(c.text)}</button>`).join("")}</div>
  <div class="count"><span>選んだ文脈</span><b>${selected.size} / 6</b></div>
  <button class="btn" id="submit" style="width:100%" ${selected.size?"":"disabled"}>この読みで封じる</button>`;
- document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<6){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}renderRead()});
+ document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<6){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}const y=window.scrollY;renderRead();window.scrollTo(0,y)});
  $("#submit").onclick=()=>doAction({kind:"guess",round:state.round,guess:[...selected]});
 }
 function constellation(result){
