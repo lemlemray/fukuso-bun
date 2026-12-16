@@ -52,7 +52,7 @@ textarea{min-height:118px;resize:vertical;font-size:21px;line-height:1.75;letter
 .reveal{margin:16px 0;border:1px solid var(--line);background:rgba(255,250,240,.88);padding:16px}
 .reveal .sentence{font-size:21px;padding:16px;margin:12px 0}.constellation{display:block;width:min(300px,86vw);margin:2px auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{font-size:12px;padding:5px 8px;border:1px solid var(--line);color:#958876;background:#eee5d4}.chip.hit{color:#fff;background:#365d52;border-color:#365d52}
-.breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:12px}.breakdown div{background:#ece1cd;padding:9px 2px}.breakdown b{display:block;font-size:21px}.breakdown span{font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.08em;color:var(--muted)}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:12px}.breakdown div{background:#ece1cd;padding:9px 2px}.breakdown b{display:block;font-size:21px}.breakdown span{font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.08em;color:var(--muted)}
 .delta{font-size:18px;text-align:center;margin:16px 0;line-height:1.7}.delta b{font-size:28px;color:var(--red)}
 .final{text-align:center;padding:24px 4px}.final .crown{font-size:58px;color:var(--red)}.final h2{font-size:36px}
 .history{border-top:1px solid var(--line);padding:13px 0;line-height:1.7}.history small{color:var(--muted)}
@@ -131,11 +131,11 @@ textarea:focus{box-shadow:0 0 0 3px rgba(168,58,44,.14),0 14px 40px rgba(185,130
 <body><canvas id="ambient"></canvas><main id="app"></main><canvas id="burst"></canvas><div id="curtain" aria-hidden="true"></div><button id="soundBtn" aria-label="効果音のオンオフ">♪</button>
 <script>
 "use strict";
-/* 輻輳文: six contexts, one sentence, another mind. */
-const CATS=["関係","過去","いま","もの・場所","本音","制約"];
+/* 輻輳文: four cards, one sentence, another mind. */
+const CATS=["関係","いま","もの・場所","本音"];
+const CARD_IDX=[0,2,3,4];
 const COLORS=["#d96c57","#e2b84f","#6d9b8a","#5d87a5","#9a6aa0","#c07a45"];
-const EDGES=[[0,1],[1,4],[0,4],[2,3],[2,5],[3,5],[4,5],[1,3]];
-const ROUNDS=5, LIMIT=46;
+const ROUNDS=3, LIMIT=40;
 const SCENES=[
 ["一本の傘",["十年ぶりの元恋人","言えなかった謝罪","終電間際の雨","一本の傘","もう少し一緒にいたい","相手には家庭がある"],["初対面の同僚","昨日告白した","晴れた朝","二枚の切符","早く一人になりたい","明日も必ず会える"]],
 ["冷めた味噌汁",["母と息子","母は入院を隠していた","実家の台所","冷めた味噌汁","泊まっていってほしい","朝一番の新幹線"],["姉と弟","引っ越しを決めた","海辺のホテル","誕生日ケーキ","一人にしてほしい","一週間の休暇"]],
@@ -172,22 +172,18 @@ let clients=[],ntfyES=null,msgCounter=0,seenMsg={},joinTimer=null,waitTimer=null
 let selected=new Set(), localKey="", draft="", draftKey="";
 function seeded(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
 function shuffle(a,rnd){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sceneCards(sceneIdx,side){return CARD_IDX.map(i=>SCENES[sceneIdx][side][i])}
 function candidates(sceneIdx,seed){
- const sc=SCENES[sceneIdx];
- return shuffle([...sc[1].map((text,i)=>({id:"t"+i,text})),...sc[2].map((text,i)=>({id:"d"+i,text}))],seeded(seed+sceneIdx*7919));
+ return shuffle([...sceneCards(sceneIdx,1).map((text,i)=>({id:"t"+i,text})),...sceneCards(sceneIdx,2).map((text,i)=>({id:"d"+i,text}))],seeded(seed+sceneIdx*7919));
 }
 function scoreWriter(sentence,guess){
- const g=new Set(guess||[]), correct=[0,1,2,3,4,5].filter(i=>g.has("t"+i));
+ const g=new Set(guess||[]), correct=[0,1,2,3].filter(i=>g.has("t"+i));
  const wrong=[...g].filter(x=>x[0]==="d").length;
- const hitEdges=EDGES.filter(([a,b])=>correct.includes(a)&&correct.includes(b));
- const len=chars(sentence);
- const compression=correct.length>=3?(len<=24?6:len<=32?4:len<=40?2:0):0;
- return {correct,wrong,hitEdges,contextPoints:correct.length*3,overlapPoints:hitEdges.length*2,compression,
-   writerPoints:correct.length*3+hitEdges.length*2+compression,readerPoints:correct.length*2-wrong};
+ return {correct,wrong,writerPoints:correct.length*2,readerPoints:correct.length};
 }
 function newState(names){
  const seed=Math.floor(Math.random()*1e9), deck=shuffle(SCENES.map((_,i)=>i),seeded(seed)).slice(0,ROUNDS*2);
- return {v:1,seed,names,scores:[0,0],overlaps:[0,0],round:1,phase:"write",deck,
+ return {v:1,seed,names,scores:[0,0],round:1,phase:"write",deck,
   scenes:[deck[0],deck[1]],sentences:[null,null],guesses:[null,null],result:null,history:[],
   phaseEndsAt:0};
 }
@@ -206,12 +202,13 @@ function applyAction(player,m){
  }
  if(m.kind==="guess"&&state.phase==="read"&&state.guesses[player]==null){
    const valid=new Set(candidates(state.scenes[1-player],state.seed+state.round*104729).map(x=>x.id));
-   state.guesses[player]=[...new Set(Array.isArray(m.guess)?m.guess:[])].filter(x=>valid.has(x)).slice(0,6);
+   const guess=[...new Set(Array.isArray(m.guess)?m.guess:[])].filter(x=>valid.has(x));
+   if(guess.length!==4)return false;
+   state.guesses[player]=guess;
    if(state.guesses.every(x=>x!=null)){
      const byWriter=[scoreWriter(state.sentences[0],state.guesses[1]),scoreWriter(state.sentences[1],state.guesses[0])];
      const delta=[byWriter[0].writerPoints+byWriter[1].readerPoints,byWriter[1].writerPoints+byWriter[0].readerPoints];
      state.result={byWriter,delta};state.scores=state.scores.map((x,i)=>x+delta[i]);
-     state.overlaps=state.overlaps.map((x,i)=>x+byWriter[i].hitEdges.length);
      state.history.push({round:state.round,scenes:[...state.scenes],sentences:[...state.sentences],result:state.result});
      state.phase="reveal";state.phaseEndsAt=0;
    }
@@ -301,27 +298,27 @@ function renderHome(error=""){
  <p>スマホ2台で遊ぶ、ないしょのカードを短い一文で伝え合うゲームです。</p></section>
  <section class="mission"><p class="job">ルールは、これだけです</p>
  <p><b>やることは、2つだけです。</b></p>
- <p><b>1．書く。</b>あなただけに、ないしょのカードが6枚出ます。相手には見えません。その6つのことが伝わるように、46文字以内で文を1つ書いてください。</p>
- <p><b>2．当てる。</b>次に、相手の文だけが届きます。12個のカードの中から、相手の本当のカードだと思うものを最大6つ選んでください。</p>
- <p>これを<b>5回</b>やります。点が多い人の勝ちです。<b>時間制限はありません。</b></p>
- <p>相手が当てると、二人とも点が入ります。困らせるゲームではありません。点の計算は全部自動なので、計算のことは考えなくて大丈夫です。</p>
+ <p><b>1．書く。</b>あなただけに、ないしょのカードが4枚出ます。相手には見えません。その4つのことが伝わるように、40文字以内で文を1つ書いてください。</p>
+ <p><b>2．当てる。</b>次に、相手の文だけが届きます。8個のカードの中から、相手の本当のカードだと思うものを4つ選んでください。</p>
+ <p>これを<b>3回</b>やります。点が多い人の勝ちです。<b>時間制限はありません。</b></p>
+ <p>当たったカード1枚につき、書いた人に2点、読んだ人に1点が入ります。点はこれだけです。困らせるゲームではありません。</p>
  <div class="example"><b>例</b>　カードが「雨／傘がない／友だちを待っている」なら<br><span class="good">○ 雨の校門で、傘のない僕は、君が来るまで待っていた。</span><br><span class="bad">× 雨です。傘がありません。友だちを待っています。</span></div></section>
  <section class="demo" aria-label="デモ動画">
-  <div class="demo-head"><strong>▶ まず、デモ動画を見る</strong><span>2分23秒・小学生にもわかる声の説明</span></div>
+  <div class="demo-head"><strong>▶ まず、デモ動画を見る</strong><span>2分9秒・小学生にもわかる声の説明</span></div>
   <video controls playsinline preload="metadata" poster="demo-poster.jpg">
-   <source src="demo-elementary.mp4" type="video/mp4">
+   <source src="demo-simple.mp4" type="video/mp4">
    お使いのブラウザでは動画を再生できません。
   </video>
   <p>音を出して見てください。AさんとBさんのスマホを並べ、カードが出るところから当てるまでを、声の言葉で一つずつ説明します。</p>
  </section>
- <div class="how"><div><b>一</b><span>六つの文脈を受け取る。相手には見えません。</span></div><div><b>二</b><span>六つのことが伝わる一つの場面を、46文字以内で書く。時間制限なし。</span></div><div><b>三</b><span>相手が当てると二人とも点が入る。5幕の合計で勝敗が決まる。</span></div></div>
+ <div class="how"><div><b>一</b><span>カードを4枚受け取る。相手には見えません。</span></div><div><b>二</b><span>4つのことが伝わる文を、40文字以内で書く。時間制限なし。</span></div><div><b>三</b><span>8個から4つ当てる。3回の合計で勝敗が決まる。</span></div></div>
  <section class="panel">
   <label for="name">名前</label><input id="name" maxlength="10" autocomplete="name" placeholder="あなた">
   <div style="height:14px"></div><button class="btn red" id="create" style="width:100%">部屋を作る</button>
   <div class="join"><label for="code">相手の部屋コード</label><div class="row"><input id="code" maxlength="4" value="${esc(room)}" autocapitalize="characters" placeholder="ABCD"><button class="btn" id="join">入る</button></div></div>
   <p class="err" id="err">${esc(error)}</p>
-  <details><summary>得点の仕組み</summary><p>1つの文では協力です。相手が当てると、書いた人にも読んだ人にも点が入ります。5幕の合計では対戦で、点が多い人の勝ちです。</p><p>書く人は、伝わったカード1枚で3点。カード同士がつながると、つながり1本で2点。3枚以上を短く伝えると、短さの点も付きます。読む人は、当てたカード1枚で2点、まちがい1枚で−1点です。計算は全部自動です。</p><p>ウェブのゲームなので、対戦中は二台とも画面を開いたままにしてください。</p></details>
- </section><p class="footer">SIX CONTEXTS · ONE SENTENCE · ANOTHER MIND</p>`;
+  <details><summary>点の数え方</summary><p>当たったカード1枚につき、書いた人に2点、読んだ人に1点が入ります。点はこれだけです。3回やって、点が多い人の勝ちです。</p><p>ウェブのゲームなので、遊んでいる間は二台とも画面を開いたままにしてください。</p></details>
+ </section><p class="footer">FOUR CARDS · ONE SENTENCE · ANOTHER MIND</p>`;
  enhanceScreen();
  $("#create").onclick=()=>startOnline("host");
  $("#join").onclick=()=>startOnline("guest");
@@ -348,7 +345,7 @@ function renderWaiting(){
 function renderJoining(){app.innerHTML=header()+`<section class="panel wait"><div class="kicker">ROOM ${esc(roomCode)}</div><div class="pulse"></div><h2>相手の文章を<br>待っています</h2><p class="muted">部屋を作ったスマホの画面が開いているか確認してください。</p></section>`}
 function scorebar(){
  return `<div class="scorebar"><div class="player"><span>${esc(state.names[0])}</span><b>${state.scores[0]}</b></div>
- <div class="round">第 ${state.round} / ${ROUNDS} 幕<div class="no-limit">時間制限なし</div></div>
+ <div class="round">第${state.round}回 / ${ROUNDS}回<div class="no-limit">時間制限なし</div></div>
  <div class="player"><span>${esc(state.names[1])}</span><b>${state.scores[1]}</b></div></div>`;
 }
 function render(){
@@ -374,17 +371,17 @@ function renderWrite(){
  const dkey=state.seed+"-"+state.round;
  if(draftKey!==dkey){draftKey=dkey;draft=""}
  app.innerHTML=header()+scorebar()+`
- <div class="kicker">WRITE · あなただけの六文脈</div><h2>6枚のないしょを、<br>1つの文にしてください。</h2>
+ <div class="kicker">WRITE · あなただけのカード</div><h2>4枚のないしょを、<br>1つの文にしてください。</h2>
  <section class="mission"><p class="job">いまやること</p>
- <p>下の6枚は、<b>あなただけに見えるカード</b>です。</p>
- <p>この6つのことが相手に伝わるように、<b>46文字以内で文を1つ</b>書いてください。説明文ではなく、その場面の一言や、小説の一行のような文です。</p>
- <p>相手は文だけを読んで、12個の中から本当の6枚を当てます。当てると二人とも点が入ります。<b>時間制限はありません。</b></p>
+ <p>下の4枚は、<b>あなただけに見えるカード</b>です。</p>
+ <p>この4つのことが相手に伝わるように、<b>40文字以内で文を1つ</b>書いてください。説明文ではなく、その場面の一言や、小説の一行のような文です。</p>
+ <p>相手は文だけを読んで、8個の中から本当の4枚を当てます。当たった1枚につき、書いたあなたに2点、相手に1点が入ります。<b>時間制限はありません。</b></p>
  <div class="example"><b>例</b>　「雨／傘がない／友だちを待っている」なら<br><span class="good">○ 雨の校門で、傘のない僕は、君が来るまで待っていた。</span></div></section>
  
- <div class="contexts">${sc[1].map((x,i)=>`<div class="ctx" style="--c:${COLORS[i]};--i:${i}"><span class="num">${i+1}</span><small>${CATS[i]}</small>${esc(x)}</div>`).join("")}</div>
+ <div class="contexts">${sceneCards(state.scenes[myIndex],1).map((x,i)=>`<div class="ctx" style="--c:${COLORS[i]};--i:${i}"><span class="num">${i+1}</span><small>${CATS[i]}</small>${esc(x)}</div>`).join("")}</div>
 
- <label for="sentence">あなたが書く文　46文字以内・時間制限なし</label>
- <textarea id="sentence" maxlength="80" placeholder="6つのことが伝わる、一つの場面を書いてください。">${esc(draft)}</textarea>
+ <label for="sentence">あなたが書く文　40文字以内・時間制限なし</label>
+ <textarea id="sentence" maxlength="80" placeholder="4つのことが伝わる文を書いてください。">${esc(draft)}</textarea>
  <div class="count"><span>短く、深く。急がなくて大丈夫です。</span><b id="count">0 / ${LIMIT}</b></div>
  <button class="btn red" id="submit" style="width:100%" disabled>この文を送る</button>`;
  const ta=$("#sentence"),btn=$("#submit");
@@ -400,40 +397,33 @@ function renderRead(){
  <div class="kicker">READ · ${esc(state.names[other])}の一文</div><h2>相手のカードを、<br>当ててください。</h2>
  <div class="sentence">${esc(state.sentences[other])}</div>
  <section class="mission"><p class="job">いまやること</p>
- <p>上の文だけを読んで、下の12個の中から、<b>相手の本当のカードだと思うものを最大6つ</b>選んでください。</p>
- <p>本当のカードは6個、まちがいのカードも6個あります。当てると二人とも点が入ります。まちがいは−1点です。<b>時間制限はありません。</b></p></section>
+ <p>上の文だけを読んで、下の8個の中から、<b>相手の本当のカードだと思うものを4つ</b>選んでください。</p>
+ <p>本当のカードは4個、まちがいのカードも4個あります。当たった1枚につき、書いた相手に2点、あなたに1点が入ります。<b>時間制限はありません。</b></p></section>
  <div class="candidates">${cands.map(c=>`<button class="cand ${selected.has(c.id)?"sel":""}" data-id="${c.id}">${esc(c.text)}</button>`).join("")}</div>
- <div class="count"><span>選んだカード</span><b>${selected.size} / 6</b></div>
- <button class="btn" id="submit" style="width:100%" ${selected.size?"":"disabled"}>これで決める</button>`;
- document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<6){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}const y=window.scrollY;renderRead();window.scrollTo(0,y)});
+ <div class="count"><span>選んだカード</span><b>${selected.size} / 4</b></div>
+ <button class="btn" id="submit" style="width:100%" ${selected.size===4?"":"disabled"}>これで決める</button>`;
+ document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<4){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}const y=window.scrollY;renderRead();window.scrollTo(0,y)});
  $("#submit").onclick=()=>doAction({kind:"guess",round:state.round,guess:[...selected]});
 }
-function constellation(result){
- const pts=[[150,38],[238,82],[238,180],[150,224],[62,180],[62,82]];
- const hit=new Set(result.correct), hitE=new Set(result.hitEdges.map(e=>e.join("-")));
- return `<svg class="constellation" viewBox="0 0 300 262" role="img" aria-label="文脈の重なり">
- ${EDGES.map(([a,b],i)=>`<line class="${hitE.has(a+"-"+b)?"hit-line":""}" style="--i:${i}" x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="${hitE.has(a+"-"+b)?"#a83a2c":"#cbbda3"}" stroke-width="${hitE.has(a+"-"+b)?4:1}" opacity="${hitE.has(a+"-"+b)?0.95:0.5}"/>`).join("")}
- ${pts.map((p,i)=>`<circle class="node" style="--i:${i}" cx="${p[0]}" cy="${p[1]}" r="35" fill="${hit.has(i)?COLORS[i]:"#d8cdb8"}" opacity="${hit.has(i)?0.68:0.38}" stroke="#554b3f" stroke-width="1"/><text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="17" font-family="system-ui" font-weight="800" fill="#211d18">${i+1}</text>`).join("")}
- </svg>`;
-}
 function revealCard(w){
- const r=state.result.byWriter[w],sc=SCENES[state.scenes[w]];
+ const r=state.result.byWriter[w],sc=SCENES[state.scenes[w]],cards=sceneCards(state.scenes[w],1);
  return `<section class="reveal"><div class="kicker">${esc(state.names[w])} · ${esc(sc[0])}</div>
- <div class="sentence">${esc(state.sentences[w])}</div>${constellation(r)}
- <div class="chips">${sc[1].map((x,i)=>`<span class="chip ${r.correct.includes(i)?"hit":""}">${i+1} ${esc(x)}</span>`).join("")}</div>
- <div class="breakdown"><div><b>${r.correct.length}/6</b><span>伝わった文脈</span></div><div><b>${r.hitEdges.length}</b><span>重なり</span></div><div><b>+${r.compression}</b><span>圧縮</span></div><div><b data-count="${r.writerPoints}">0</b><span>書く得点</span></div></div>
- <p class="note">読んだ${esc(state.names[1-w])}さんは ${r.readerPoints>=0?"+":""}${r.readerPoints}点${r.wrong?`（読み違え${r.wrong}）`:""}。</p></section>`;
+ <div class="sentence">${esc(state.sentences[w])}</div>
+ <p><b>4枚のうち${r.correct.length}枚が伝わりました。</b></p>
+ <div class="chips">${cards.map((x,i)=>`<span class="chip ${r.correct.includes(i)?"hit":""}">${r.correct.includes(i)?"○":"×"} ${CATS[i]}：${esc(x)}</span>`).join("")}</div>
+ <div class="breakdown"><div><b>${r.correct.length}/4</b><span>伝わったカード</span></div><div><b data-count="${r.writerPoints}">0</b><span>書いた人の点</span></div><div><b data-count="${r.readerPoints}">0</b><span>読んだ人の点</span></div></div>
+ <p class="note">当たった${r.correct.length}枚 × 2点で、書いた${esc(state.names[w])}さんは${r.writerPoints}点。読んだ${esc(state.names[1-w])}さんは${r.readerPoints}点です。</p></section>`;
 }
 function renderReveal(){
  const d=state.result.delta;
- app.innerHTML=header()+scorebar()+`<div class="kicker">REVEAL · 輻輳が開く</div><h2>一文の裏側。</h2>
+ app.innerHTML=header()+scorebar()+`<div class="kicker">REVEAL · 答え合わせ</div><h2>一文の裏側。</h2>
  ${revealCard(myIndex)}${revealCard(1-myIndex)}
- <p class="delta">この幕　${esc(state.names[0])} <b data-count="${d[0]}" data-prefix="+">+0</b>　／　${esc(state.names[1])} <b data-count="${d[1]}" data-prefix="+">+0</b></p>
- <button class="btn red" id="next" style="width:100%">${state.round>=ROUNDS?"最終判定へ":"次の輻輳へ"}</button>
+ <p class="delta">この回　${esc(state.names[0])} <b data-count="${d[0]}" data-prefix="+">+0</b>　／　${esc(state.names[1])} <b data-count="${d[1]}" data-prefix="+">+0</b></p>
+ <button class="btn red" id="next" style="width:100%">${state.round>=ROUNDS?"結果を見る":"次の回へ"}</button>
  <p class="note" style="text-align:center">どちらが押しても進みます。相手が読み終わってからどうぞ。</p>`;
  $("#next").onclick=()=>doAction({kind:"next",round:state.round});
 }
-function titleFor(i){const o=state.overlaps[i];return o>=28?"輻輳の中心":o>=20?"ハイコンテクストの建築家":o>=12?"行間の住人":o>=6?"余白の読み手":"説明の旅人"}
+function titleFor(i){const n=state.history.reduce((x,h)=>x+h.result.byWriter[i].correct.length,0);return n>=11?"輻輳の中心":n>=9?"ハイコンテクストの建築家":n>=7?"行間の住人":n>=4?"余白の読み手":"説明の旅人"}
 
 function totalsFor(i){
  const write=state.history.reduce((n,h)=>n+h.result.byWriter[i].writerPoints,0);
@@ -441,24 +431,20 @@ function totalsFor(i){
  const sent=state.history.reduce((n,h)=>n+h.result.byWriter[i].correct.length,0);
  const got=state.history.reduce((n,h)=>n+h.result.byWriter[1-i].correct.length,0);
  const wrong=state.history.reduce((n,h)=>n+h.result.byWriter[1-i].wrong,0);
- const comp=state.history.reduce((n,h)=>n+h.result.byWriter[i].compression,0);
- return {write,read,sent,got,wrong,comp};
+ return {write,read,sent,got,wrong};
 }
 function detailCard(h,w){
- const r=h.result.byWriter[w],sc=SCENES[h.scenes[w]],miss=[0,1,2,3,4,5].filter(i=>!r.correct.includes(i));
- const card=i=>`${CATS[i]}「${esc(sc[1][i])}」`;
+ const r=h.result.byWriter[w],sc=SCENES[h.scenes[w]],cards=sceneCards(h.scenes[w],1),miss=[0,1,2,3].filter(i=>!r.correct.includes(i));
+ const card=i=>`${CATS[i]}「${esc(cards[i])}」`;
  return `<h4>${esc(state.names[w])}さんの文（場面：${esc(sc[0])}）</h4>
  <div class="sent">「${esc(h.sentences[w])}」</div>
- <p>${chars(h.sentences[w])}文字の文でした。相手の${esc(state.names[1-w])}さんには、6枚のうち<b>${r.correct.length}枚</b>が伝わりました。</p>
+ <p>${chars(h.sentences[w])}文字の文でした。相手の${esc(state.names[1-w])}さんには、4枚のうち<b>${r.correct.length}枚</b>が伝わりました。</p>
  ${r.correct.length?`<p class="ok">伝わったカード</p><ul>${r.correct.map(i=>`<li>${card(i)}</li>`).join("")}</ul>`:`<p class="ng">伝わったカードはありませんでした。</p>`}
- ${miss.length?`<p class="ng">伝わらなかったカード</p><ul>${miss.map(i=>`<li>${card(i)}</li>`).join("")}</ul>`:`<p class="ok">6枚すべてが伝わりました。</p>`}
- <p>重なりは<b>${r.hitEdges.length}本</b>です。${r.hitEdges.length?"伝わったカード同士が、"+r.hitEdges.map(([a,b])=>`「${CATS[a]}と${CATS[b]}」`).join("、")+"でつながりました。カードが一つの場面として重なった、ということです。":"伝わったカード同士のつながりは、まだありませんでした。"}</p>
+ ${miss.length?`<p class="ng">伝わらなかったカード</p><ul>${miss.map(i=>`<li>${card(i)}</li>`).join("")}</ul>`:`<p class="ok">4枚すべてが伝わりました。</p>`}
  <div class="calc"><b>${esc(state.names[w])}さんの書く得点　${r.writerPoints}点</b><br>
- 伝わったカード ${r.correct.length}枚 × 3点 ＝ ${r.contextPoints}点<br>
- 重なり ${r.hitEdges.length}本 × 2点 ＝ ${r.overlapPoints}点<br>
- 短さの点 ＝ ${r.compression}点${r.compression?"（3枚以上を短い文で伝えました）":"（3枚以上を、もっと短く伝えると付きます）"}<br>
+ 当たったカード ${r.correct.length}枚 × 2点 ＝ ${r.writerPoints}点<br>
  <b>${esc(state.names[1-w])}さんの読む得点　${r.readerPoints}点</b><br>
- 当てたカード ${r.correct.length}枚 × 2点 － 読み違え ${r.wrong}枚 × 1点 ＝ ${r.readerPoints}点</div>`;
+ 当てたカード ${r.correct.length}枚 × 1点 ＝ ${r.readerPoints}点</div>`;
 }
 function finalDetail(){
  const t=[totalsFor(0),totalsFor(1)],[a,b]=state.scores,winner=a===b?-1:(a>b?0:1);
@@ -470,21 +456,21 @@ function finalDetail(){
  <p><b>どうして、この勝敗になったのか。</b></p><p>${why}</p>
  ${[0,1].map(i=>`<div class="calc"><b>${esc(state.names[i])}さん　合計${state.scores[i]}点</b><br>
  書く得点 ${t[i].write}点 ＋ 読む得点 ${t[i].read}点 ＝ ${state.scores[i]}点<br>
- 自分のカードは30枚のうち${t[i].sent}枚が伝わり、重なりは${state.overlaps[i]}本、短さの点は${t[i].comp}点でした。<br>
- 相手のカードは30枚のうち${t[i].got}枚を当て、読み違えは${t[i].wrong}枚でした。</div>`).join("")}
- <p><b>点の数え方。</b>書く人は、伝わったカード1枚で3点、カード同士の重なり1本で2点、3枚以上を短く伝えると短さの点が付きます。読む人は、当てたカード1枚で2点、読み違え1枚で−1点です。だから1つの文では協力で、相手が当てると二人とも点が入ります。</p>
- ${best?`<p><b>一番伝わった一文</b>は、第${best.h.round}幕の${esc(state.names[best.w])}さんの文でした。6枚のうち${best.r.correct.length}枚が伝わり、重なり${best.r.hitEdges.length}本、書く得点${best.r.writerPoints}点です。</p><div class="sent">「${esc(best.h.sentences[best.w])}」</div>`:""}
- <h3>幕ごとの説明</h3>
- ${state.history.map(h=>`<h4>第${h.round}幕　この幕の得点は、${esc(state.names[0])}さん${h.result.delta[0]}点、${esc(state.names[1])}さん${h.result.delta[1]}点</h4>${detailCard(h,0)}${detailCard(h,1)}`).join("")}
+ 自分のカードは12枚のうち${t[i].sent}枚が伝わりました。<br>
+ 相手のカードは12枚のうち${t[i].got}枚を当てました。</div>`).join("")}
+ <p><b>点の数え方。</b>当たったカード1枚につき、書いた人に2点、読んだ人に1点が入ります。点はこれだけです。</p>
+ ${best?`<p><b>一番伝わった一文</b>は、第${best.h.round}回の${esc(state.names[best.w])}さんの文でした。4枚のうち${best.r.correct.length}枚が伝わり、書く得点${best.r.writerPoints}点です。</p><div class="sent">「${esc(best.h.sentences[best.w])}」</div>`:""}
+ <h3>回ごとの説明</h3>
+ ${state.history.map(h=>`<h4>第${h.round}回　この回の得点は、${esc(state.names[0])}さん${h.result.delta[0]}点、${esc(state.names[1])}さん${h.result.delta[1]}点</h4>${detailCard(h,0)}${detailCard(h,1)}`).join("")}
  </section>`;
 }
 function renderFinal(){
  const [a,b]=state.scores, winner=a===b?-1:(a>b?0:1);
  app.innerHTML=header()+scorebar()+`<section class="final"><div class="crown">${winner<0?"重":"勝"}</div>
- <div class="kicker">FINAL</div><h2>${winner<0?"二つの文脈は、<br>完全に重なった。":esc(state.names[winner])+"の勝ち。"}</h2>
- <p>${esc(state.names[0])}　${a}点・重なり${state.overlaps[0]}　「${titleFor(0)}」<br>${esc(state.names[1])}　${b}点・重なり${state.overlaps[1]}　「${titleFor(1)}」</p></section>
+ <div class="kicker">FINAL</div><h2>${winner<0?"同点です。":esc(state.names[winner])+"の勝ち。"}</h2>
+ <p>${esc(state.names[0])}　${a}点　「${titleFor(0)}」<br>${esc(state.names[1])}　${b}点　「${titleFor(1)}」</p></section>
  ${finalDetail()}
- <button class="btn red" id="again" style="width:100%">もう一度、別の文脈で</button>`;
+ <button class="btn red" id="again" style="width:100%">もう一度遊ぶ</button>`;
  $("#again").onclick=()=>doAction({kind:"rematch",round:state.round});
 }
 
@@ -534,7 +520,7 @@ function drawBurst(){
  if(burstParticles.length)requestAnimationFrame(drawBurst);else{burstRunning=false;c.clearRect(0,0,innerWidth,innerHeight)}
 }
 function phaseShow(phase){
- const words={write:["書","六つの文脈を、一文へ"],read:["読","書かれていないものを"],reveal:["開","輻輳が、姿を現す"],over:["勝","五幕の終わり"]};
+ const words={write:["書","4枚のカードを、一文へ"],read:["読","8個から4つを当てる"],reveal:["開","答え合わせ"],over:["勝","3回の終わり"]};
  const w=words[phase];if(!w||REDUCED)return;
  const el=$("#curtain");if(!el)return;
  el.innerHTML=`<div><b>${w[0]}</b><span>${w[1]}</span></div>`;
