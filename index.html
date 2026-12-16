@@ -119,16 +119,78 @@ textarea:focus{box-shadow:0 0 0 3px rgba(168,58,44,.14),0 14px 40px rgba(185,130
 .mission b{color:var(--red)}.mission p{margin:0 0 10px}.mission .job{font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.12em;color:var(--red);font-size:13px}
 .mission .example{margin-top:12px;padding:12px 14px;background:#f3ecdf;border-radius:10px;font-size:15px}
 
-.detail{line-height:1.9;font-size:16px}.detail h3{font-size:22px;margin:6px 0 12px}.detail h4{font-size:18px;margin:20px 0 6px;color:var(--red)}
+.detail{line-height:1.9;font-size:16px}.detail h3{font-size:22px;margin:6px 0 12px}.detail h4{font-size:18px;margin:20px 0 6px;color:var(--red)}.detail h5{font-size:17px;margin:16px 0 6px}
 .detail p{margin:0 0 10px}.detail ul{margin:4px 0 12px;padding-left:1.3em}.detail li{margin:3px 0}
 .detail .calc{background:#f3ecdf;border-radius:10px;padding:12px 14px;margin:10px 0}
 .detail .sent{font-size:19px;font-weight:700;background:#fffdf7;border-left:5px solid var(--red);padding:12px 14px;margin:8px 0}
 .detail .ok{color:#285d52;font-weight:700}.detail .ng{color:#756b5e}
 .mission .example .good{color:#285d72;font-weight:700}.mission .example .bad{color:#756b5e}
 .no-limit{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.08em;color:var(--blue);font-weight:800;margin-top:3px;white-space:nowrap}
+
+/* ===== 目が見えない人・見えにくい人への対応 ===== */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+:focus-visible{outline:4px solid #005fcc!important;outline-offset:3px!important}
+h1[tabindex="-1"]:focus{outline:4px solid #005fcc;outline-offset:4px}
+.screen-title{font-size:28px;line-height:1.35;margin:7px 0 8px;font-weight:600}
+button,.btn,input,textarea,select,summary{min-height:52px}
+.cand{min-height:86px;padding:14px}.cand .cand-num{font-family:system-ui,sans-serif;font-weight:800;margin-right:.35em}
+summary{display:flex;align-items:center;padding:8px 2px}
+#a11yBar{position:relative;z-index:2;width:min(680px,100%);margin:0 auto;padding:12px 16px 0}
+#a11yBar details{background:rgba(255,250,240,.92);border:2px solid var(--blue);border-radius:12px;padding:6px 14px 10px}
+#a11yBar summary{font-family:system-ui,sans-serif;font-weight:800;font-size:16px;color:var(--blue)}
+.a11y-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0 6px}
+.a11y-controls button,.a11y-controls select{width:100%;min-height:56px;border:2px solid var(--ink);border-radius:8px;background:#fffdf7;color:var(--ink);padding:10px 12px;font-family:system-ui,sans-serif;font-weight:700;font-size:15px}
+.a11y-controls button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.a11y-controls .a11y-field label{font-size:13px;color:var(--ink);letter-spacing:.05em}
+@media(max-width:520px){.a11y-controls{grid-template-columns:1fr}}
+body[data-text="large"] #app,body[data-text="large"] #a11yBar{zoom:1.25}
+body[data-text="xlarge"] #app,body[data-text="xlarge"] #a11yBar{zoom:1.5}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+body.reduce-motion:before{display:none}
+body.reduce-motion #ambient,body.reduce-motion #burst,body.reduce-motion #curtain{display:none!important}
+body.high-contrast{--ink:#000;--paper:#fff;--paper2:#fff;--red:#7a0000;--blue:#00335c;--gold:#5c3d00;--muted:#1a1a1a;--line:#000;--card:#fff;background:#fff;color:#000}
+body.high-contrast:before{display:none}
+body.high-contrast #ambient,body.high-contrast #burst{display:none}
+body.high-contrast .brand strong{background:none;color:#000;-webkit-text-fill-color:#000}
+body.high-contrast .panel,body.high-contrast .reveal,body.high-contrast .mission,body.high-contrast .ctx,body.high-contrast .sentence,body.high-contrast #a11yBar details{background:#fff;border:2px solid #000;box-shadow:none;backdrop-filter:none}
+body.high-contrast .mission .example,body.high-contrast .detail .calc,body.high-contrast .breakdown div{background:#fff;border:2px solid #000}
+body.high-contrast .note,body.high-contrast .muted,body.high-contrast .kicker,body.high-contrast label,body.high-contrast .count,body.high-contrast .round,body.high-contrast .ctx small,body.high-contrast .detail .ng,body.high-contrast .mission .example .bad,body.high-contrast .footer,body.high-contrast .hero p{color:#000}
+body.high-contrast .mission b,body.high-contrast .detail h4,body.high-contrast .err{color:#7a0000}
+body.high-contrast input,body.high-contrast textarea,body.high-contrast select{background:#fff;color:#000;border:2px solid #000}
+body.high-contrast .btn{background:#000;color:#fff;border:2px solid #000;box-shadow:none}
+body.high-contrast .btn.red{background:#7a0000;border-color:#7a0000}
+body.high-contrast .btn.secondary{background:#fff;color:#000}
+body.high-contrast .btn:after{display:none}
+body.high-contrast .btn:disabled{opacity:.65}
+body.high-contrast .cand{background:#fff;color:#000;border:2px solid #000}
+body.high-contrast .cand.sel{background:#000;color:#fff;border-color:#000;box-shadow:inset 0 0 0 3px #fff}
+body.high-contrast .cand.sel:after{color:#fff}
+body.high-contrast .chip{background:#fff;color:#000;border:2px solid #000;font-size:14px}
+body.high-contrast .chip.hit{background:#000;color:#fff;border-color:#000}
+body.high-contrast .demo{background:#000;border:3px solid #000;outline:none}
+body.high-contrast .demo p,body.high-contrast .demo-head span{color:#fff}
+body.high-contrast .ctx:before{opacity:.12}
+body.high-contrast .delta b{background:none;color:#7a0000;-webkit-text-fill-color:#7a0000}
+body.high-contrast .final .crown{background:#fff;color:#7a0000;border:4px double #7a0000;box-shadow:none}
+body.high-contrast #soundBtn{background:#000;color:#fff;border:2px solid #000}
+#soundBtn{width:56px;height:56px}
+ul.contexts,ul.chips{list-style:none;padding:0}
 </style>
 </head>
-<body><canvas id="ambient"></canvas><main id="app"></main><canvas id="burst"></canvas><div id="curtain" aria-hidden="true"></div><button id="soundBtn" aria-label="効果音のオンオフ">♪</button>
+<body><canvas id="ambient" aria-hidden="true"></canvas>
+<section id="a11yBar" aria-label="見やすさと声の設定"><details>
+<summary>見やすさと声の設定</summary>
+<div class="a11y-controls">
+<button type="button" id="voiceToggle" aria-pressed="false">声で読む：オフ</button>
+<button type="button" id="voiceStop">読み上げを止める</button>
+<div class="a11y-field"><label for="textSize">文字の大きさ</label><select id="textSize"><option value="normal">ふつう</option><option value="large">大きい</option><option value="xlarge">特大</option></select></div>
+<button type="button" id="contrastToggle" aria-pressed="false">はっきりした表示：オフ</button>
+<button type="button" id="motionToggle" aria-pressed="false">動きを減らす：オフ</button>
+</div>
+<p class="note">スクリーンリーダーで遊べます。「声で読む」をオンにすると、画面が変わるたびに必要なことを読み上げます。スクリーンリーダーと重ならないよう、最初はオフです。</p>
+</details></section>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<main id="app" aria-label="輻輳文"></main><canvas id="burst" aria-hidden="true"></canvas><div id="curtain" aria-hidden="true"></div><button type="button" id="soundBtn" aria-label="効果音をオフにする" aria-pressed="true"><span aria-hidden="true">♪</span></button>
 <script>
 "use strict";
 /* 輻輳文: four cards, one sentence, another mind. */
@@ -167,6 +229,154 @@ const $=s=>document.querySelector(s), app=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chars=s=>[...String(s).trim()].length;
 const clampName=s=>(String(s||"").trim().slice(0,10)||"あなた");
+
+/* ===== 目が見えない人・見えにくい人への対応 =====
+   スクリーンリーダーが正本。「声で読む」は本人が選んだときだけ話す（初期オフ）。 */
+let a11y={voice:false,text:"normal",contrast:false,motion:!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)};
+try{
+ const saved=JSON.parse(localStorage.getItem("fukuso-a11y")||"null");
+ if(saved&&typeof saved==="object"){
+  a11y.voice=saved.voice===true;
+  a11y.text=["normal","large","xlarge"].includes(saved.text)?saved.text:"normal";
+  a11y.contrast=saved.contrast===true;
+  if(typeof saved.motion==="boolean")a11y.motion=saved.motion;
+ }
+}catch(e){}
+let REDUCED=a11y.motion;
+let currentSpeech="";
+function saveA11y(){try{localStorage.setItem("fukuso-a11y",JSON.stringify(a11y))}catch(e){}}
+function announce(msg){
+ const el=$("#live");if(!el||!msg)return;
+ el.textContent="";
+ setTimeout(()=>{el.textContent=msg},40);
+}
+function stopSpeech(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function speak(text){
+ if(!a11y.voice||!text||!window.speechSynthesis)return;
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="ja-JP";u.rate=.95;u.pitch=1;
+  const voices=speechSynthesis.getVoices?speechSynthesis.getVoices():[];
+  const ja=voices.find(v=>/^ja/i.test(v.lang||""));
+  if(ja)u.voice=ja;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+function speakShort(text){speak(text)}
+function focusHeading(){
+ const h=app.querySelector("[data-screen-heading]")||app.querySelector("h1");
+ if(h){h.tabIndex=-1;try{h.focus()}catch(e){}}
+}
+function setScreen(speech,fresh=true){
+ currentSpeech=speech||"";
+ if(fresh){focusHeading();speak(currentSpeech)}
+}
+function applyA11y(){
+ REDUCED=a11y.motion;
+ document.body.dataset.text=a11y.text;
+ document.body.classList.toggle("high-contrast",a11y.contrast);
+ document.body.classList.toggle("reduce-motion",a11y.motion);
+ const set=(id,on,label)=>{const b=$("#"+id);if(b){b.setAttribute("aria-pressed",on?"true":"false");b.textContent=label+"："+(on?"オン":"オフ")}};
+ set("voiceToggle",a11y.voice,"声で読む");
+ set("contrastToggle",a11y.contrast,"はっきりした表示");
+ set("motionToggle",a11y.motion,"動きを減らす");
+ const sel=$("#textSize");if(sel)sel.value=a11y.text;
+}
+function initA11y(){
+ applyA11y();
+ const voice=$("#voiceToggle"),stop=$("#voiceStop"),size=$("#textSize"),contrast=$("#contrastToggle"),motion=$("#motionToggle");
+ if(voice)voice.onclick=()=>{
+  a11y.voice=!a11y.voice;saveA11y();applyA11y();
+  if(a11y.voice){announce("声で読むをオンにしました。");speak(currentSpeech||"声で読むをオンにしました。")}
+  else{stopSpeech();announce("声で読むをオフにしました。")}
+ };
+ if(stop)stop.onclick=()=>{stopSpeech();announce("読み上げを止めました。")};
+ if(size)size.onchange=()=>{
+  a11y.text=["normal","large","xlarge"].includes(size.value)?size.value:"normal";
+  saveA11y();applyA11y();
+  announce("文字の大きさを、"+({normal:"ふつう",large:"大きい",xlarge:"特大"}[a11y.text])+"にしました。");
+ };
+ if(contrast)contrast.onclick=()=>{
+  a11y.contrast=!a11y.contrast;saveA11y();applyA11y();
+  announce("はっきりした表示を"+(a11y.contrast?"オン":"オフ")+"にしました。");
+ };
+ if(motion)motion.onclick=()=>{
+  a11y.motion=!a11y.motion;saveA11y();applyA11y();
+  if(!a11y.motion&&typeof initAmbient==="function")initAmbient();
+  announce("動きを減らすを"+(a11y.motion?"オン":"オフ")+"にしました。");
+ };
+ try{if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",()=>{})}catch(e){}
+}
+const spellCode=code=>[...String(code||"")].join("、");
+const cardSpeechList=cands=>cands.map((c,i)=>(i+1)+"、"+c.text+"。").join("");
+function selectionMessage(text,chosen){
+ const n=selected.size;
+ return "「"+text+"」を"+(chosen?"選びました":"外しました")+"。選んだカードは"+n+"枚です。"+(n===4?"4枚そろいました。これで決めるボタンを押せます。":"あと"+(4-n)+"枚選んでください。");
+}
+function candidateButtons(cands){
+ return cands.map((c,i)=>{
+  const on=selected.has(c.id);
+  return `<button type="button" class="cand ${on?"sel":""}" data-id="${c.id}" aria-pressed="${on?"true":"false"}" aria-label="カード${i+1}、${esc(c.text)}。${on?"選んでいます":"選んでいません"}"><span class="cand-num" aria-hidden="true">${i+1}．</span>${esc(c.text)}</button>`;
+ }).join("");
+}
+function bindCandidates(cands,rerender){
+ document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{
+  const id=b.dataset.id,card=cands.find(c=>c.id===id);let chosen;
+  if(selected.has(id)){selected.delete(id);chosen=false;tone(330,.08,.035)}
+  else if(selected.size<4){selected.add(id);chosen=true;tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}
+  else{const m="カードは4枚までです。別のカードを外してから選んでください。";announce(m);speakShort(m);return}
+  const y=window.scrollY;rerender();window.scrollTo(0,y);
+  const again=document.querySelector(`.cand[data-id="${id}"]`);if(again)again.focus();
+  const m=selectionMessage(card?card.text:"",chosen);announce(m);speakShort(m);
+ });
+}
+function speechForHome(){
+ return "輻輳文。ないしょのカードを、短い一文で伝えるゲームです。時間制限はありません。一人で遊ぶときは、一文を読んで、8個のカードから本当の4枚を当てます。全3回、12点満点です。二人で遊ぶときは、カード4枚を40文字以内の一文に入れ、相手が8個から4つ当てます。画面の上の、見やすさと声の設定で、文字の大きさや、はっきりした表示も選べます。";
+}
+function speechForWrite(){
+ const cards=sceneCards(state.scenes[myIndex],1);
+ return `第${state.round}回。書く画面です。得点は、${state.names[0]}さん${state.scores[0]}点、${state.names[1]}さん${state.scores[1]}点。あなただけのカードは4枚です。`+
+  cards.map((x,i)=>(i+1)+"、"+CATS[i]+"、"+x+"。").join("")+
+  "この4つのことが伝わるように、40文字以内で文を1つ書いてください。時間制限はありません。";
+}
+function speechForRead(){
+ const other=1-myIndex,cands=candidates(state.scenes[other],state.seed+state.round*104729);
+ return `第${state.round}回。当てる画面です。${state.names[other]}さんの文は、「${state.sentences[other]}」。カードは8個です。`+cardSpeechList(cands)+"本当のカードだと思うものを4つ選んでください。時間制限はありません。";
+}
+function speechForSoloRead(){
+ return `一人用、第${solo.round}回。いま${solo.score}点です。文は、「${SOLO_SENTENCES[soloScene()]}」。カードは8個です。`+cardSpeechList(soloCandidates())+"本当のカードだと思うものを4つ選んでください。時間制限はありません。";
+}
+function revealSpeechPart(w){
+ const r=state.result.byWriter[w],cards=sceneCards(state.scenes[w],1),miss=[0,1,2,3].filter(i=>!r.correct.includes(i));
+ return `${state.names[w]}さんの文は、「${state.sentences[w]}」。4枚のうち${r.correct.length}枚が伝わりました。`+
+  (r.correct.length?"伝わったカードは、"+r.correct.map(i=>CATS[i]+"、"+cards[i]).join("。")+"。":"伝わったカードはありませんでした。")+
+  (miss.length?"伝わらなかったカードは、"+miss.map(i=>CATS[i]+"、"+cards[i]).join("。")+"。":"")+
+  `書いた${state.names[w]}さんは${r.writerPoints}点、読んだ${state.names[1-w]}さんは${r.readerPoints}点です。`;
+}
+function speechForReveal(){
+ const d=state.result.delta;
+ return `第${state.round}回の答え合わせです。`+revealSpeechPart(myIndex)+revealSpeechPart(1-myIndex)+
+  `この回は、${state.names[0]}さん${d[0]}点、${state.names[1]}さん${d[1]}点。合計は、${state.names[0]}さん${state.scores[0]}点、${state.names[1]}さん${state.scores[1]}点です。`+
+  (state.round>=ROUNDS?"結果を見るボタンを押してください。":"次の回へボタンを押してください。");
+}
+function speechForFinal(){
+ const [a,b]=state.scores,winner=a===b?-1:(a>b?0:1),t=[totalsFor(0),totalsFor(1)];
+ return "結果です。"+(winner<0?`同点です。二人とも${a}点でした。`:`${state.names[winner]}さんの勝ちです。`)+
+  [0,1].map(i=>`${state.names[i]}さんは合計${state.scores[i]}点。書く得点${t[i].write}点、読む得点${t[i].read}点。自分のカードは12枚のうち${t[i].sent}枚が伝わり、相手のカードは${t[i].got}枚を当てました。`).join("")+
+  "回ごとの詳しい説明が、この画面の下にあります。";
+}
+function speechForSoloReveal(){
+ const h=solo.history[solo.history.length-1],cards=sceneCards(h.scene,1),miss=[0,1,2,3].filter(i=>!h.correct.includes(i));
+ return `第${h.round}回の答え合わせです。文は、「${h.sentence}」。4枚のうち${h.correct.length}枚を当てました。${h.points}点です。`+
+  (h.correct.length?"当てたカードは、"+h.correct.map(i=>CATS[i]+"、"+cards[i]).join("。")+"。":"当てたカードはありませんでした。")+
+  (miss.length?"見落としたカードは、"+miss.map(i=>CATS[i]+"、"+cards[i]).join("。")+"。":"")+
+  `いま合計${solo.score}点です。`+(solo.round>=ROUNDS?"結果を見るボタンを押してください。":"次の回へボタンを押してください。");
+}
+function speechForSoloFinal(){
+ return `結果です。12点満点のうち${solo.score}点。12枚のうち${solo.score}枚を当てました。称号は、${soloTitle(solo.score)}です。`+
+  solo.history.map(h=>`第${h.round}回は${h.points}点でした。`).join("")+"回ごとの詳しい説明が、この画面の下にあります。";
+}
 let myId=sessionStorage.getItem("fukuso-id"); if(!myId){myId=Math.random().toString(36).slice(2,10);sessionStorage.setItem("fukuso-id",myId)}
 let mode=null,myIndex=0,myName="あなた",guestId=null,guestName="",roomCode="",state=null,started=false;
 let clients=[],ntfyES=null,msgCounter=0,seenMsg={},joinTimer=null,waitTimer=null,stateTimer=null,pending=null,pendingTimer=null;
@@ -313,141 +523,185 @@ function checkPending(){
  if(done){pending=null;clearInterval(pendingTimer)}
 }
 /* screens */
-function header(){return `<header class="top"><div class="brand"><small>HIGH CONTEXT DUEL</small><strong>輻輳文</strong></div><div class="seal">一文対戦</div></header>`}
-function renderHome(error=""){
+function header(){return `<header class="top"><div class="brand"><small aria-hidden="true">HIGH CONTEXT DUEL</small><strong>輻輳文</strong></div><div class="seal" aria-hidden="true">一文対戦</div></header>`}
+function renderHome(error="",fresh=true){
  const room=(new URLSearchParams(location.search).get("room")||"").toUpperCase().slice(0,4);
  app.innerHTML=header()+`
- <section class="hero"><h1>説明するな。<br><em>重ねて</em>伝えよ。</h1>
- <div class="venn"><i></i><i></i><i></i><i></i><b>一文</b></div>
+ <section class="hero"><h1 data-screen-heading tabindex="-1"><span class="sr-only">輻輳文。</span>説明するな。<br><em>重ねて</em>伝えよ。</h1>
+ <div class="venn" aria-hidden="true"><i></i><i></i><i></i><i></i><b>一文</b></div>
  <p>ないしょのカードを、短い一文で伝えるゲームです。一人でも、二人でも遊べます。</p></section>
- <section class="panel"><h3>一人で遊ぶ</h3><p style="line-height:1.8">部屋も接続もいりません。あらかじめ書かれた一文を読んで、8個のカードから本当の4枚を当ててください。全3回、12点満点、時間制限はありません。</p><button class="btn red" id="solo" style="width:100%;font-size:19px">一人で遊ぶ</button></section>
- <section class="mission"><p class="job">二人で遊ぶときのルールは、これだけです</p>
+ <section class="panel" aria-labelledby="a11y-guide"><h2 id="a11y-guide">目が見えない人・見えにくい人へ</h2><p style="line-height:1.8">スクリーンリーダーで遊べます。キーボードだけでも全部操作できます。画面の上の「見やすさと声の設定」で、声で読むこと、文字の大きさ、はっきりした表示、動きを減らすことを選べます。時間制限はありません。</p></section>
+ <section class="panel" aria-labelledby="solo-heading"><h2 id="solo-heading">一人で遊ぶ</h2><p style="line-height:1.8">部屋も接続もいりません。あらかじめ書かれた一文を読んで、8個のカードから本当の4枚を当ててください。全3回、12点満点、時間制限はありません。</p><button type="button" class="btn red" id="solo" style="width:100%;font-size:19px">一人で遊ぶ</button></section>
+ <section class="mission" aria-labelledby="rules-heading"><h2 class="job" id="rules-heading">二人で遊ぶときのルールは、これだけです</h2>
  <p><b>やることは、2つだけです。</b></p>
  <p><b>1．書く。</b>あなただけに、ないしょのカードが4枚出ます。相手には見えません。その4つのことが伝わるように、40文字以内で文を1つ書いてください。</p>
  <p><b>2．当てる。</b>次に、相手の文だけが届きます。8個のカードの中から、相手の本当のカードだと思うものを4つ選んでください。</p>
  <p>これを<b>3回</b>やります。点が多い人の勝ちです。<b>時間制限はありません。</b></p>
  <p>当たったカード1枚につき、書いた人に2点、読んだ人に1点が入ります。点はこれだけです。困らせるゲームではありません。</p>
- <div class="example"><b>例</b>　カードが「雨／傘がない／友だちを待っている」なら<br><span class="good">○ 雨の校門で、傘のない僕は、君が来るまで待っていた。</span><br><span class="bad">× 雨です。傘がありません。友だちを待っています。</span></div></section>
- <section class="demo" aria-label="デモ動画">
-  <div class="demo-head"><strong>▶ 二人用のデモ動画を見る</strong><span>2分9秒・小学生にもわかる声の説明</span></div>
-  <video controls playsinline preload="metadata" poster="demo-poster.jpg">
+ <div class="example"><b>例</b>　カードが「雨／傘がない／友だちを待っている」なら<br><span class="good"><span aria-hidden="true">○ </span>良い例：雨の校門で、傘のない僕は、君が来るまで待っていた。</span><br><span class="bad"><span aria-hidden="true">× </span>よくない例：雨です。傘がありません。友だちを待っています。</span></div></section>
+ <section class="demo" aria-labelledby="demo-heading">
+  <div class="demo-head"><h2 id="demo-heading" style="margin:0;font-size:19px"><span aria-hidden="true">▶ </span>二人用のデモ動画を見る</h2><span>2分9秒・小学生にもわかる声の説明</span></div>
+  <video controls playsinline preload="metadata" poster="demo-poster.jpg" aria-label="二人用のデモ動画。2分9秒。声の説明つき">
    <source src="demo-simple.mp4" type="video/mp4">
    お使いのブラウザでは動画を再生できません。
   </video>
   <p>音を出して見てください。AさんとBさんのスマホを並べ、カードが出るところから当てるまでを、声の言葉で一つずつ説明します。</p>
  </section>
- <div class="how"><div><b>一</b><span>カードを4枚受け取る。相手には見えません。</span></div><div><b>二</b><span>4つのことが伝わる文を、40文字以内で書く。時間制限なし。</span></div><div><b>三</b><span>8個から4つ当てる。3回の合計で勝敗が決まる。</span></div></div>
- <section class="panel"><h3>二人で遊ぶ</h3><p style="line-height:1.8">スマホ2台で、部屋を作って遊びます。</p>
-  <label for="name">名前</label><input id="name" maxlength="10" autocomplete="name" placeholder="あなた">
-  <div style="height:14px"></div><button class="btn red" id="create" style="width:100%">部屋を作る</button>
-  <div class="join"><label for="code">相手の部屋コード</label><div class="row"><input id="code" maxlength="4" value="${esc(room)}" autocapitalize="characters" placeholder="ABCD"><button class="btn" id="join">入る</button></div></div>
-  <p class="err" id="err">${esc(error)}</p>
+ <div class="how" aria-hidden="true"><div><b>一</b><span>カードを4枚受け取る。相手には見えません。</span></div><div><b>二</b><span>4つのことが伝わる文を、40文字以内で書く。時間制限なし。</span></div><div><b>三</b><span>8個から4つ当てる。3回の合計で勝敗が決まる。</span></div></div>
+ <section class="panel" aria-labelledby="duo-heading"><h2 id="duo-heading">二人で遊ぶ</h2><p style="line-height:1.8">スマホ2台で、部屋を作って遊びます。</p>
+  <label for="name">あなたの名前</label><input id="name" maxlength="10" autocomplete="name" placeholder="あなた" aria-describedby="name-help"><p class="note" id="name-help">相手の画面に表示される名前です。10文字までです。</p>
+  <div style="height:14px"></div><button type="button" class="btn red" id="create" style="width:100%">部屋を作る</button>
+  <div class="join"><label for="code">相手の部屋コード</label><div class="row"><input id="code" maxlength="4" value="${esc(room)}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD" aria-describedby="code-help"><button type="button" class="btn" id="join">部屋に入る</button></div><p class="note" id="code-help">相手の画面に出ている、英数字4文字のコードを入れてください。</p></div>
+  <p class="err" id="err" role="alert">${esc(error)}</p>
   <details><summary>点の数え方</summary><p>当たったカード1枚につき、書いた人に2点、読んだ人に1点が入ります。点はこれだけです。3回やって、点が多い人の勝ちです。</p><p>ウェブのゲームなので、遊んでいる間は二台とも画面を開いたままにしてください。</p></details>
- </section><p class="footer">FOUR CARDS · ONE SENTENCE · ANOTHER MIND</p>`;
+ </section><p class="footer" aria-hidden="true">FOUR CARDS · ONE SENTENCE · ANOTHER MIND</p>`;
  enhanceScreen();
  $("#solo").onclick=()=>{solo=newSolo();selected=new Set();renderSolo();phaseShow("read")};
  $("#create").onclick=()=>startOnline("host");
  $("#join").onclick=()=>startOnline("guest");
  $("#code").addEventListener("keydown",e=>{if(e.key==="Enter")startOnline("guest")});
+ setScreen(error?("お知らせ。"+error+" "+speechForHome()):speechForHome(),fresh);
+ if(error)announce(error);
 }
 function makeCode(){const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";return Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join("")}
 function startOnline(m){
  myName=clampName($("#name").value);mode=m;myIndex=m==="host"?0:1;
  roomCode=m==="host"?makeCode():$("#code").value.trim().toUpperCase();
- if(m==="guest"&&roomCode.length!==4){$("#err").textContent="4文字の部屋コードを入れてください。";return}
- app.innerHTML=header()+`<section class="panel wait"><div class="kicker">CONNECTING</div><div class="pulse"></div><p>文脈の回線を開いています。</p></section>`;
+ if(m==="guest"&&roomCode.length!==4){$("#err").textContent="4文字の部屋コードを入れてください。";announce("4文字の部屋コードを入れてください。");$("#code").focus();return}
+ app.innerHTML=header()+`<section class="panel wait"><h1 class="screen-title" data-screen-heading tabindex="-1">接続しています</h1><div class="pulse" aria-hidden="true"></div><p>文脈の回線を開いています。少し待ってください。</p></section>`;
+ setScreen("接続しています。少し待ってください。");announce("接続しています。");
  connect(()=>{if(mode==="host")renderWaiting();else if(!started)renderJoining()},
    ()=>{cleanup();renderHome("接続できませんでした。電波のよい場所で、もう一度どうぞ。")});
 }
 function inviteURL(){return location.origin+location.pathname+"?room="+roomCode}
 function renderWaiting(){
- app.innerHTML=header()+`<section class="panel"><div class="kicker" style="text-align:center">ROOM CODE</div><div class="roomcode">${roomCode}</div>
- <p style="text-align:center;line-height:1.8">もう一台のスマホでこのページを開き、<br>このコードを入れてもらってください。</p><div class="pulse"></div>
- <div class="row"><button class="btn secondary" id="copy">招待リンクをコピー</button><button class="btn" id="share">送る</button></div>
+ app.innerHTML=header()+`<section class="panel"><h1 class="screen-title" data-screen-heading tabindex="-1" style="text-align:center">相手を待っています</h1>
+ <p style="text-align:center">部屋コードは</p><div class="roomcode" role="img" aria-label="部屋コード、${esc(spellCode(roomCode))}"><span aria-hidden="true">${esc(roomCode)}</span></div>
+ <p style="text-align:center;line-height:1.8">もう一台のスマホでこのページを開き、<br>このコードを入れてもらってください。相手が入ると、自動で始まります。</p><div class="pulse" aria-hidden="true"></div>
+ <div class="row"><button type="button" class="btn secondary" id="copy">招待リンクをコピー</button><button type="button" class="btn" id="share">招待リンクを送る</button></div>
  <p class="note" id="copied" style="text-align:center"></p></section>`;
- $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(inviteURL());$("#copied").textContent="コピーしました。"}catch(e){$("#copied").textContent=inviteURL()}};
+ $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(inviteURL());$("#copied").textContent="コピーしました。";announce("招待リンクをコピーしました。")}catch(e){$("#copied").textContent=inviteURL();announce("コピーできなかったので、招待リンクを画面に表示しました。")}};
  $("#share").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"輻輳文",text:"ハイコンテクスト対戦をしよう。部屋コード "+roomCode,url:inviteURL()})}catch(e){}}else $("#copy").click()};
+ setScreen("相手を待っています。部屋コードは、"+spellCode(roomCode)+"、です。もう一台のスマホでこのページを開き、このコードを入れてもらってください。相手が入ると、自動で始まります。");
+ announce("接続できました。相手を待っています。部屋コードは、"+spellCode(roomCode)+"です。");
 }
-function renderJoining(){app.innerHTML=header()+`<section class="panel wait"><div class="kicker">ROOM ${esc(roomCode)}</div><div class="pulse"></div><h2>相手の文章を<br>待っています</h2><p class="muted">部屋を作ったスマホの画面が開いているか確認してください。</p></section>`}
+function renderJoining(){
+ app.innerHTML=header()+`<section class="panel wait"><h1 class="screen-title" data-screen-heading tabindex="-1">相手の文章を待っています</h1><p>部屋コードは、${esc(spellCode(roomCode))}です。</p><div class="pulse" aria-hidden="true"></div><p class="muted">部屋を作ったスマホの画面が開いているか確認してください。つながると、自動で始まります。</p></section>`;
+ setScreen("相手の文章を待っています。部屋コードは、"+spellCode(roomCode)+"です。つながると、自動で始まります。");
+ announce("接続できました。相手を待っています。");
+}
 function scorebar(){
- return `<div class="scorebar"><div class="player"><span>${esc(state.names[0])}</span><b>${state.scores[0]}</b></div>
- <div class="round">第${state.round}回 / ${ROUNDS}回<div class="no-limit">時間制限なし</div></div>
- <div class="player"><span>${esc(state.names[1])}</span><b>${state.scores[1]}</b></div></div>`;
+ return `<section class="scorebar" aria-label="得点と回数"><p class="sr-only">得点は、${esc(state.names[0])}さん${state.scores[0]}点、${esc(state.names[1])}さん${state.scores[1]}点。全${ROUNDS}回のうち第${state.round}回です。時間制限はありません。</p><div class="player" aria-hidden="true"><span>${esc(state.names[0])}</span><b>${state.scores[0]}</b></div>
+ <div class="round" aria-hidden="true">第${state.round}回 / ${ROUNDS}回<div class="no-limit">時間制限なし</div></div>
+ <div class="player" aria-hidden="true"><span>${esc(state.names[1])}</span><b>${state.scores[1]}</b></div></section>`;
 }
+let prevObserved=null;
 function render(){
  if(!state)return;
- const key=state.seed+"-"+state.round+"-"+state.phase;
+ const mineDone=(state.phase==="write"&&(state.sentences[myIndex]!=null||(pending&&pending.kind==="sentence")))||(state.phase==="read"&&(state.guesses[myIndex]!=null||(pending&&pending.kind==="guess")));
+ const key=state.seed+"-"+state.round+"-"+state.phase+"-"+(mineDone?"done":"todo");
  const phaseChanged=key!==localKey;
- const scrollY=window.scrollY, wasTyping=document.activeElement&&document.activeElement.id==="sentence";
- const caret=wasTyping?document.activeElement.selectionStart:null;
+ const prev=prevObserved, other=1-myIndex;
+ let notice="";
+ if(!prev||prev.seed!==state.seed)notice="相手とつながりました。";
+ else if(prev.round===state.round&&state.phase==="write"&&!prev.oppSentence&&state.sentences[other]!=null)notice="相手が文を送りました。あなたの文を書いてください。時間制限はありません。";
+ else if(prev.round===state.round&&state.phase==="read"&&!prev.oppGuess&&state.guesses[other]!=null)notice="相手はカードを選び終わりました。あなたの4枚を選んでください。";
+ prevObserved={seed:state.seed,round:state.round,phase:state.phase,oppSentence:state.sentences[other]!=null,oppGuess:state.guesses[other]!=null};
+ const scrollY=window.scrollY, active=document.activeElement, wasTyping=active&&active.id==="sentence";
+ const caret=wasTyping?active.selectionStart:null;
+ const focusSel=!active||active===document.body?null:active.id?"#"+active.id:(active.dataset&&active.dataset.id?`.cand[data-id="${active.dataset.id}"]`:(active.hasAttribute&&active.hasAttribute("data-screen-heading")?"[data-screen-heading]":null));
  if(phaseChanged){localKey=key;selected=new Set()}
- if(state.phase==="write")renderWrite();
- else if(state.phase==="read")renderRead();
- else if(state.phase==="reveal")renderReveal();
- else renderFinal();
+ if(state.phase==="write")renderWrite(phaseChanged);
+ else if(state.phase==="read")renderRead(phaseChanged);
+ else if(state.phase==="reveal")renderReveal(phaseChanged);
+ else renderFinal(phaseChanged);
  enhanceScreen();
  if(!phaseChanged){window.scrollTo(0,scrollY);
-  if(wasTyping){const ta=$("#sentence");if(ta){ta.focus();try{ta.setSelectionRange(caret,caret)}catch(e){}}}}
+  if(focusSel){const el=document.querySelector(focusSel);if(el){el.focus();if(wasTyping)try{el.setSelectionRange(caret,caret)}catch(e){}}}}
  if(phaseChanged)phaseShow(state.phase);
+ if(notice){announce(notice);if(!phaseChanged)speakShort(notice)}
 }
-function renderWrite(){
+function renderWrite(fresh=true){
  const mine=state.sentences[myIndex]!=null||(pending&&pending.kind==="sentence");
- if(mine){app.innerHTML=header()+scorebar()+`<section class="panel wait"><div class="big">封</div><h2>文を送りました</h2><div class="pulse"></div><p class="muted">${esc(state.names[1-myIndex])}さんが文を書くのを待っています。</p></section>`;return}
- const sc=SCENES[state.scenes[myIndex]];
+ if(mine){
+  app.innerHTML=header()+scorebar()+`<section class="panel wait"><div class="big" aria-hidden="true">封</div><h1 class="screen-title" data-screen-heading tabindex="-1">文を送りました</h1><div class="pulse" aria-hidden="true"></div><p class="muted">${esc(state.names[1-myIndex])}さんが文を書くのを待っています。二人とも送ると、自動で次の画面へ進みます。</p></section>`;
+  setScreen("文を送りました。"+state.names[1-myIndex]+"さんが文を書くのを待っています。二人とも送ると、自動で次の画面へ進みます。",fresh);
+  return;
+ }
  const dkey=state.seed+"-"+state.round;
  if(draftKey!==dkey){draftKey=dkey;draft=""}
  app.innerHTML=header()+scorebar()+`
- <div class="kicker">WRITE · あなただけのカード</div><h2>4枚のないしょを、<br>1つの文にしてください。</h2>
- <section class="mission"><p class="job">いまやること</p>
+ <h1 class="screen-title" data-screen-heading tabindex="-1">4枚のないしょを、<br>1つの文にしてください。</h1>
+ <section class="mission" aria-labelledby="job-heading"><h2 class="job" id="job-heading">いまやること</h2>
  <p>下の4枚は、<b>あなただけに見えるカード</b>です。</p>
  <p>この4つのことが相手に伝わるように、<b>40文字以内で文を1つ</b>書いてください。説明文ではなく、その場面の一言や、小説の一行のような文です。</p>
  <p>相手は文だけを読んで、8個の中から本当の4枚を当てます。当たった1枚につき、書いたあなたに2点、相手に1点が入ります。<b>時間制限はありません。</b></p>
- <div class="example"><b>例</b>　「雨／傘がない／友だちを待っている」なら<br><span class="good">○ 雨の校門で、傘のない僕は、君が来るまで待っていた。</span></div></section>
- 
- <div class="contexts">${sceneCards(state.scenes[myIndex],1).map((x,i)=>`<div class="ctx" style="--c:${COLORS[i]};--i:${i}"><span class="num">${i+1}</span><small>${CATS[i]}</small>${esc(x)}</div>`).join("")}</div>
-
+ <div class="example"><b>例</b>　「雨／傘がない／友だちを待っている」なら<br><span class="good"><span aria-hidden="true">○ </span>良い例：雨の校門で、傘のない僕は、君が来るまで待っていた。</span></div></section>
+ <h2>あなただけのカード4枚</h2>
+ <ul class="contexts">${sceneCards(state.scenes[myIndex],1).map((x,i)=>`<li class="ctx" style="--c:${COLORS[i]};--i:${i}"><span class="num" aria-hidden="true">${i+1}</span><span class="sr-only">カード${i+1}、</span><small>${CATS[i]}</small>${esc(x)}</li>`).join("")}</ul>
  <label for="sentence">あなたが書く文　40文字以内・時間制限なし</label>
- <textarea id="sentence" maxlength="80" placeholder="4つのことが伝わる文を書いてください。">${esc(draft)}</textarea>
- <div class="count"><span>短く、深く。急がなくて大丈夫です。</span><b id="count">0 / ${LIMIT}</b></div>
- <button class="btn red" id="submit" style="width:100%" disabled>この文を送る</button>`;
- const ta=$("#sentence"),btn=$("#submit");
- const upd=()=>{draft=ta.value;const n=chars(ta.value);$("#count").textContent=n+" / "+LIMIT;$("#count").classList.toggle("over",n>LIMIT);btn.disabled=n<4||n>LIMIT};
+ <textarea id="sentence" maxlength="80" placeholder="4つのことが伝わる文を書いてください。" aria-describedby="sentence-help count">${esc(draft)}</textarea>
+ <p class="note" id="sentence-help">4文字以上、40文字以内で書いてください。書きかけは、相手が先に送っても消えません。</p>
+ <div class="count"><span aria-hidden="true">短く、深く。急がなくて大丈夫です。</span><b id="count">40文字中 0文字</b></div>
+ <p class="note" id="sentence-status"></p>
+ <button type="button" class="btn red" id="submit" style="width:100%" disabled>この文を送る</button>`;
+ const ta=$("#sentence"),btn=$("#submit");let wasOver=false;
+ const upd=()=>{
+  draft=ta.value;const n=chars(ta.value),over=n>LIMIT;
+  $("#count").textContent=LIMIT+"文字中 "+n+"文字"+(over?"。"+(n-LIMIT)+"文字多すぎます":"");
+  $("#count").classList.toggle("over",over);
+  $("#sentence-status").textContent=over?("40文字を超えています。あと"+(n-LIMIT)+"文字減らしてください。"):n<4?"4文字以上書くと、送れるようになります。":"送れます。あと"+(LIMIT-n)+"文字書けます。";
+  btn.disabled=n<4||over;
+  if(over&&!wasOver)announce("40文字を超えました。いま"+n+"文字です。"+(n-LIMIT)+"文字減らしてください。");
+  if(!over&&wasOver)announce("40文字以内に戻りました。いま"+n+"文字です。");
+  wasOver=over;
+ };
  ta.addEventListener("input",upd);upd();
  btn.onclick=()=>doAction({kind:"sentence",round:state.round,sentence:ta.value.trim()});
+ setScreen(speechForWrite(),fresh);
 }
-function renderRead(){
+function renderRead(fresh=true){
  const mine=state.guesses[myIndex]!=null||(pending&&pending.kind==="guess");
- if(mine){app.innerHTML=header()+scorebar()+`<section class="panel wait"><div class="big">読</div><h2>選び終わりました</h2><div class="pulse"></div><p class="muted">相手の読みが終わると、二つの一文が開きます。</p></section>`;return}
+ if(mine){
+  app.innerHTML=header()+scorebar()+`<section class="panel wait"><div class="big" aria-hidden="true">読</div><h1 class="screen-title" data-screen-heading tabindex="-1">選び終わりました</h1><div class="pulse" aria-hidden="true"></div><p class="muted">相手の読みが終わると、二つの一文が開きます。</p></section>`;
+  setScreen("選び終わりました。相手の読みが終わると、答え合わせが開きます。",fresh);
+  return;
+ }
  const other=1-myIndex, cands=candidates(state.scenes[other],state.seed+state.round*104729);
  app.innerHTML=header()+scorebar()+`
- <div class="kicker">READ · ${esc(state.names[other])}の一文</div><h2>相手のカードを、<br>当ててください。</h2>
+ <h1 class="screen-title" data-screen-heading tabindex="-1">相手のカードを、<br>当ててください。</h1>
+ <h2>${esc(state.names[other])}さんの一文</h2>
  <div class="sentence">${esc(state.sentences[other])}</div>
- <section class="mission"><p class="job">いまやること</p>
+ <section class="mission" aria-labelledby="job-heading"><h2 class="job" id="job-heading">いまやること</h2>
  <p>上の文だけを読んで、下の8個の中から、<b>相手の本当のカードだと思うものを4つ</b>選んでください。</p>
  <p>本当のカードは4個、まちがいのカードも4個あります。当たった1枚につき、書いた相手に2点、あなたに1点が入ります。<b>時間制限はありません。</b></p></section>
- <div class="candidates">${cands.map(c=>`<button class="cand ${selected.has(c.id)?"sel":""}" data-id="${c.id}">${esc(c.text)}</button>`).join("")}</div>
- <div class="count"><span>選んだカード</span><b>${selected.size} / 4</b></div>
- <button class="btn" id="submit" style="width:100%" ${selected.size===4?"":"disabled"}>これで決める</button>`;
- document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<4){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}const y=window.scrollY;renderRead();window.scrollTo(0,y)});
+ <h2>カード8個</h2>
+ <div class="candidates" role="group" aria-label="カード8個。本当のカードだと思うものを4つ選んでください">${candidateButtons(cands)}</div>
+ <div class="count"><span>選んだカード</span><b>${selected.size}枚。${selected.size===4?"4枚そろいました":"あと"+(4-selected.size)+"枚"}</b></div>
+ <button type="button" class="btn" id="submit" style="width:100%" ${selected.size===4?"":"disabled"}>これで決める</button>`;
+ bindCandidates(cands,()=>{renderRead(false);enhanceScreen()});
  $("#submit").onclick=()=>doAction({kind:"guess",round:state.round,guess:[...selected]});
+ setScreen(speechForRead(),fresh);
 }
 function revealCard(w){
  const r=state.result.byWriter[w],sc=SCENES[state.scenes[w]],cards=sceneCards(state.scenes[w],1);
- return `<section class="reveal"><div class="kicker">${esc(state.names[w])} · ${esc(sc[0])}</div>
+ return `<section class="reveal"><h2>${esc(state.names[w])}さんの文（場面：${esc(sc[0])}）</h2>
  <div class="sentence">${esc(state.sentences[w])}</div>
  <p><b>4枚のうち${r.correct.length}枚が伝わりました。</b></p>
- <div class="chips">${cards.map((x,i)=>`<span class="chip ${r.correct.includes(i)?"hit":""}">${r.correct.includes(i)?"○":"×"} ${CATS[i]}：${esc(x)}</span>`).join("")}</div>
- <div class="breakdown"><div><b>${r.correct.length}/4</b><span>伝わったカード</span></div><div><b data-count="${r.writerPoints}">0</b><span>書いた人の点</span></div><div><b data-count="${r.readerPoints}">0</b><span>読んだ人の点</span></div></div>
+ <ul class="chips">${cards.map((x,i)=>`<li class="chip ${r.correct.includes(i)?"hit":""}"><span aria-hidden="true">${r.correct.includes(i)?"○":"×"} </span>${r.correct.includes(i)?"当たった、伝わったカード":"見落とした、伝わらなかったカード"}。${CATS[i]}：${esc(x)}</li>`).join("")}</ul>
+ <div class="breakdown" aria-hidden="true"><div><b>${r.correct.length}/4</b><span>伝わったカード</span></div><div><b data-count="${r.writerPoints}">0</b><span>書いた人の点</span></div><div><b data-count="${r.readerPoints}">0</b><span>読んだ人の点</span></div></div>
  <p class="note">当たった${r.correct.length}枚 × 2点で、書いた${esc(state.names[w])}さんは${r.writerPoints}点。読んだ${esc(state.names[1-w])}さんは${r.readerPoints}点です。</p></section>`;
 }
-function renderReveal(){
+function renderReveal(fresh=true){
  const d=state.result.delta;
- app.innerHTML=header()+scorebar()+`<div class="kicker">REVEAL · 答え合わせ</div><h2>一文の裏側。</h2>
+ app.innerHTML=header()+scorebar()+`<h1 class="screen-title" data-screen-heading tabindex="-1">答え合わせ。一文の裏側。</h1>
  ${revealCard(myIndex)}${revealCard(1-myIndex)}
- <p class="delta">この回　${esc(state.names[0])} <b data-count="${d[0]}" data-prefix="+">+0</b>　／　${esc(state.names[1])} <b data-count="${d[1]}" data-prefix="+">+0</b></p>
- <button class="btn red" id="next" style="width:100%">${state.round>=ROUNDS?"結果を見る":"次の回へ"}</button>
+ <p class="delta"><span class="sr-only">この回の得点は、${esc(state.names[0])}さん${d[0]}点、${esc(state.names[1])}さん${d[1]}点です。</span><span aria-hidden="true">この回　${esc(state.names[0])} <b data-count="${d[0]}" data-prefix="+">+${d[0]}</b>　／　${esc(state.names[1])} <b data-count="${d[1]}" data-prefix="+">+${d[1]}</b></span></p>
+ <button type="button" class="btn red" id="next" style="width:100%">${state.round>=ROUNDS?"結果を見る":"次の回へ"}</button>
  <p class="note" style="text-align:center">どちらが押しても進みます。相手が読み終わってからどうぞ。</p>`;
  $("#next").onclick=()=>doAction({kind:"next",round:state.round});
+ setScreen(speechForReveal(),fresh);
+ if(fresh)announce("答え合わせです。この回は、"+state.names[0]+"さん"+d[0]+"点、"+state.names[1]+"さん"+d[1]+"点です。");
 }
 function titleFor(i){const n=state.history.reduce((x,h)=>x+h.result.byWriter[i].correct.length,0);return n>=11?"輻輳の中心":n>=9?"ハイコンテクストの建築家":n>=7?"行間の住人":n>=4?"余白の読み手":"説明の旅人"}
 
@@ -462,7 +716,7 @@ function totalsFor(i){
 function detailCard(h,w){
  const r=h.result.byWriter[w],sc=SCENES[h.scenes[w]],cards=sceneCards(h.scenes[w],1),miss=[0,1,2,3].filter(i=>!r.correct.includes(i));
  const card=i=>`${CATS[i]}「${esc(cards[i])}」`;
- return `<h4>${esc(state.names[w])}さんの文（場面：${esc(sc[0])}）</h4>
+ return `<h5>${esc(state.names[w])}さんの文（場面：${esc(sc[0])}）</h5>
  <div class="sent">「${esc(h.sentences[w])}」</div>
  <p>${chars(h.sentences[w])}文字の文でした。相手の${esc(state.names[1-w])}さんには、4枚のうち<b>${r.correct.length}枚</b>が伝わりました。</p>
  ${r.correct.length?`<p class="ok">伝わったカード</p><ul>${r.correct.map(i=>`<li>${card(i)}</li>`).join("")}</ul>`:`<p class="ng">伝わったカードはありませんでした。</p>`}
@@ -478,8 +732,8 @@ function finalDetail(){
  state.history.forEach(h=>[0,1].forEach(w=>{if(!best||h.result.byWriter[w].writerPoints>best.r.writerPoints)best={h,w,r:h.result.byWriter[w]}}));
  const why=winner<0?`二人の合計が同じ${a}点でした。書く得点は${esc(state.names[0])}さん${t[0].write}点、${esc(state.names[1])}さん${t[1].write}点。読む得点は${t[0].read}点と${t[1].read}点で、最後まで並びました。`
   :`${esc(state.names[winner])}さんが${Math.abs(a-b)}点多く取りました。書く得点は${esc(state.names[0])}さん${t[0].write}点、${esc(state.names[1])}さん${t[1].write}点。読む得点は${esc(state.names[0])}さん${t[0].read}点、${esc(state.names[1])}さん${t[1].read}点です。勝敗は、相手を困らせたからではありません。自分の文がどれだけ伝わり、相手の文をどれだけ読めたか、その合計で決まりました。`;
- return `<section class="panel detail"><h3>この対戦の、詳しい説明</h3>
- <p><b>どうして、この勝敗になったのか。</b></p><p>${why}</p>
+ return `<section class="panel detail" aria-labelledby="detail-heading"><h2 id="detail-heading">この対戦の、詳しい説明</h2>
+ <h3>どうして、この勝敗になったのか。</h3><p>${why}</p>
  ${[0,1].map(i=>`<div class="calc"><b>${esc(state.names[i])}さん　合計${state.scores[i]}点</b><br>
  書く得点 ${t[i].write}点 ＋ 読む得点 ${t[i].read}点 ＝ ${state.scores[i]}点<br>
  自分のカードは12枚のうち${t[i].sent}枚が伝わりました。<br>
@@ -490,21 +744,22 @@ function finalDetail(){
  ${state.history.map(h=>`<h4>第${h.round}回　この回の得点は、${esc(state.names[0])}さん${h.result.delta[0]}点、${esc(state.names[1])}さん${h.result.delta[1]}点</h4>${detailCard(h,0)}${detailCard(h,1)}`).join("")}
  </section>`;
 }
-function renderFinal(){
+function renderFinal(fresh=true){
  const [a,b]=state.scores, winner=a===b?-1:(a>b?0:1);
- app.innerHTML=header()+scorebar()+`<section class="final"><div class="crown">${winner<0?"重":"勝"}</div>
- <div class="kicker">FINAL</div><h2>${winner<0?"同点です。":esc(state.names[winner])+"の勝ち。"}</h2>
- <p>${esc(state.names[0])}　${a}点　「${titleFor(0)}」<br>${esc(state.names[1])}　${b}点　「${titleFor(1)}」</p></section>
+ app.innerHTML=header()+scorebar()+`<section class="final"><div class="crown" aria-hidden="true">${winner<0?"重":"勝"}</div>
+ <h1 class="screen-title" data-screen-heading tabindex="-1">結果。${winner<0?"同点です。":esc(state.names[winner])+"さんの勝ち。"}</h1>
+ <p>${esc(state.names[0])}さん　${a}点　称号は「${titleFor(0)}」<br>${esc(state.names[1])}さん　${b}点　称号は「${titleFor(1)}」</p></section>
  ${finalDetail()}
- <button class="btn red" id="again" style="width:100%">もう一度遊ぶ</button>`;
+ <button type="button" class="btn red" id="again" style="width:100%">もう一度遊ぶ</button>`;
  $("#again").onclick=()=>doAction({kind:"rematch",round:state.round});
+ setScreen(speechForFinal(),fresh);
 }
 
 
 function soloBar(){
- return `<div class="scorebar"><div class="player"><span>一人用</span><b>${solo.score}</b></div>
- <div class="round">第${solo.round}回 / ${ROUNDS}回<div class="no-limit">時間制限なし</div></div>
- <div class="player"><span>満点</span><b>12</b></div></div>`;
+ return `<section class="scorebar" aria-label="得点と回数"><p class="sr-only">一人用。いま${solo.score}点、12点満点です。全${ROUNDS}回のうち第${solo.round}回です。時間制限はありません。</p><div class="player" aria-hidden="true"><span>一人用</span><b>${solo.score}</b></div>
+ <div class="round" aria-hidden="true">第${solo.round}回 / ${ROUNDS}回<div class="no-limit">時間制限なし</div></div>
+ <div class="player" aria-hidden="true"><span>満点</span><b>12</b></div></section>`;
 }
 function renderSolo(){
  if(!solo)return;
@@ -513,35 +768,40 @@ function renderSolo(){
  else renderSoloFinal();
  enhanceScreen();
 }
-function renderSoloRead(){
+function renderSoloRead(fresh=true){
  const scene=soloScene(),cands=soloCandidates();
  app.innerHTML=header()+soloBar()+`
- <div class="kicker">SOLO · 一人用</div><h2>この一文のカードを、<br>当ててください。</h2>
+ <h1 class="screen-title" data-screen-heading tabindex="-1">一人用。この一文のカードを、<br>当ててください。</h1>
+ <h2>一文</h2>
  <div class="sentence">${esc(SOLO_SENTENCES[scene])}</div>
- <section class="mission"><p class="job">いまやること</p>
+ <section class="mission" aria-labelledby="job-heading"><h2 class="job" id="job-heading">いまやること</h2>
  <p>上の文だけを読んで、下の8個の中から、<b>本当のカードだと思うものを4つ</b>選んでください。</p>
  <p>本当のカードは4個、まちがいのカードも4個あります。当たった1枚で1点です。<b>時間制限はありません。</b></p></section>
- <div class="candidates">${cands.map(c=>`<button class="cand ${selected.has(c.id)?"sel":""}" data-id="${c.id}">${esc(c.text)}</button>`).join("")}</div>
- <div class="count"><span>選んだカード</span><b>${selected.size} / 4</b></div>
- <button class="btn" id="submit" style="width:100%" ${selected.size===4?"":"disabled"}>これで決める</button>
- <p style="text-align:center;margin-top:14px"><button class="btn secondary" id="home">最初に戻る</button></p>`;
- document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<4){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}const y=window.scrollY;renderSoloRead();enhanceScreen();window.scrollTo(0,y)});
+ <h2>カード8個</h2>
+ <div class="candidates" role="group" aria-label="カード8個。本当のカードだと思うものを4つ選んでください">${candidateButtons(cands)}</div>
+ <div class="count"><span>選んだカード</span><b>${selected.size}枚。${selected.size===4?"4枚そろいました":"あと"+(4-selected.size)+"枚"}</b></div>
+ <button type="button" class="btn" id="submit" style="width:100%" ${selected.size===4?"":"disabled"}>これで決める</button>
+ <p style="text-align:center;margin-top:14px"><button type="button" class="btn secondary" id="home">最初に戻る</button></p>`;
+ bindCandidates(cands,()=>{renderSoloRead(false);enhanceScreen()});
  $("#submit").onclick=()=>{if(soloAnswer([...selected])){selected=new Set();renderSolo();phaseShow("reveal");window.scrollTo(0,0)}};
  $("#home").onclick=()=>{solo=null;renderHome()};
+ setScreen(speechForSoloRead(),fresh);
 }
-function renderSoloReveal(){
+function renderSoloReveal(fresh=true){
  const h=solo.history[solo.history.length-1],cards=sceneCards(h.scene,1);
- app.innerHTML=header()+soloBar()+`<div class="kicker">REVEAL · 答え合わせ</div><h2>一文の裏側。</h2>
- <section class="reveal"><div class="kicker">場面：${esc(SCENES[h.scene][0])}</div>
+ app.innerHTML=header()+soloBar()+`<h1 class="screen-title" data-screen-heading tabindex="-1">答え合わせ。一文の裏側。</h1>
+ <section class="reveal"><h2>場面：${esc(SCENES[h.scene][0])}</h2>
  <div class="sentence">${esc(h.sentence)}</div>
  <p><b>4枚のうち${h.correct.length}枚を当てました。${h.points}点です。</b></p>
- <div class="chips">${cards.map((x,i)=>`<span class="chip ${h.correct.includes(i)?"hit":""}">${h.correct.includes(i)?"○":"×"} ${CATS[i]}：${esc(x)}</span>`).join("")}</div>
- <p class="note">○は当てたカード、×は見落としたカードです。</p></section>
- <button class="btn red" id="next" style="width:100%">${solo.round>=ROUNDS?"結果を見る":"次の回へ"}</button>`;
+ <ul class="chips">${cards.map((x,i)=>`<li class="chip ${h.correct.includes(i)?"hit":""}"><span aria-hidden="true">${h.correct.includes(i)?"○":"×"} </span>${h.correct.includes(i)?"当てたカード":"見落としたカード"}。${CATS[i]}：${esc(x)}</li>`).join("")}</ul>
+ </section>
+ <button type="button" class="btn red" id="next" style="width:100%">${solo.round>=ROUNDS?"結果を見る":"次の回へ"}</button>`;
  $("#next").onclick=()=>{soloNext();selected=new Set();renderSolo();phaseShow(solo.phase);window.scrollTo(0,0)};
+ setScreen(speechForSoloReveal(),fresh);
+ if(fresh)announce("答え合わせです。4枚のうち"+h.correct.length+"枚を当てました。"+h.points+"点です。");
 }
 function soloDetail(){
- return `<section class="panel detail"><h3>この3回の、詳しい説明</h3>
+ return `<section class="panel detail" aria-labelledby="solo-detail-heading"><h2 id="solo-detail-heading">この3回の、詳しい説明</h2>
  <p><b>12枚のうち${solo.score}枚を当てました。</b>当たったカード1枚で1点、12点満点です。</p>
  <h3>回ごとの説明</h3>
  ${solo.history.map(h=>{const cards=sceneCards(h.scene,1),miss=[0,1,2,3].filter(i=>!h.correct.includes(i)),card=i=>`${CATS[i]}「${esc(cards[i])}」`;
@@ -553,19 +813,19 @@ function soloDetail(){
   <div class="calc">当てたカード ${h.correct.length}枚 × 1点 ＝ ${h.points}点</div>`}).join("")}
  </section>`;
 }
-function renderSoloFinal(){
- app.innerHTML=header()+soloBar()+`<section class="final"><div class="crown">読</div>
- <div class="kicker">FINAL · 一人用</div><h2>${solo.score}点 / 12点</h2>
- <p>12枚のうち${solo.score}枚を当てました。<br>「${soloTitle(solo.score)}」</p></section>
+function renderSoloFinal(fresh=true){
+ app.innerHTML=header()+soloBar()+`<section class="final"><div class="crown" aria-hidden="true">読</div>
+ <h1 class="screen-title" data-screen-heading tabindex="-1">結果。12点満点のうち${solo.score}点</h1>
+ <p>12枚のうち${solo.score}枚を当てました。<br>称号は「${soloTitle(solo.score)}」</p></section>
  ${soloDetail()}
- <button class="btn red" id="again" style="width:100%">もう一度</button>
- <p style="text-align:center;margin-top:14px"><button class="btn secondary" id="home">最初に戻る</button></p>`;
+ <button type="button" class="btn red" id="again" style="width:100%">もう一度</button>
+ <p style="text-align:center;margin-top:14px"><button type="button" class="btn secondary" id="home">最初に戻る</button></p>`;
  $("#again").onclick=()=>{solo=newSolo();selected=new Set();renderSolo();phaseShow("read");window.scrollTo(0,0)};
  $("#home").onclick=()=>{solo=null;renderHome();window.scrollTo(0,0)};
+ setScreen(speechForSoloFinal(),fresh);
 }
 
 /* ===== JavaScript演出: 文脈の粒子・金粉・音・幕開け ===== */
-const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let audioCtx=null,soundOn=true;try{soundOn=localStorage.getItem("fukuso-sound")!=="off"}catch(e){}
 function tone(freq,dur=.18,vol=.05,delay=0){
  if(!soundOn)return;
@@ -620,6 +880,7 @@ function phaseShow(phase){
  if(phase==="over"){setTimeout(()=>burstAt(innerWidth*.25,innerHeight*.35,110),450);setTimeout(()=>burstAt(innerWidth*.75,innerHeight*.3,110),750);setTimeout(()=>burstAt(innerWidth/2,innerHeight*.22,140),1050)}
 }
 function countUps(){
+ if(REDUCED)return;
  document.querySelectorAll("[data-count]").forEach(el=>{
   const target=+el.dataset.count,prefix=el.dataset.prefix||"",t0=performance.now();
   const step=now=>{const k=Math.min(1,(now-t0)/1100),e=1-Math.pow(1-k,3);el.textContent=prefix+Math.round(target*e);if(k<1)requestAnimationFrame(step)};
@@ -637,10 +898,15 @@ function enhanceScreen(){
  });
  document.querySelectorAll(".btn").forEach(b=>b.addEventListener("pointerdown",e=>{tone(523.25,.18,.04);burstAt(e.clientX,e.clientY,14)},{once:false}));
  const sb=$("#soundBtn");
- if(sb){sb.textContent=soundOn?"♪":"×";sb.onclick=()=>{soundOn=!soundOn;sb.textContent=soundOn?"♪":"×";try{localStorage.setItem("fukuso-sound",soundOn?"on":"off")}catch(e){}if(soundOn)tone(783.99,.3,.05)}}
+ if(sb){
+  const paint=()=>{sb.innerHTML=`<span aria-hidden="true">${soundOn?"♪":"×"}</span>`;sb.setAttribute("aria-pressed",soundOn?"true":"false");sb.setAttribute("aria-label",soundOn?"効果音をオフにする":"効果音をオンにする")};
+  paint();
+  sb.onclick=()=>{soundOn=!soundOn;paint();try{localStorage.setItem("fukuso-sound",soundOn?"on":"off")}catch(e){}announce("効果音を"+(soundOn?"オン":"オフ")+"にしました。");if(soundOn)tone(783.99,.3,.05)};
+ }
 }
+let ambientStarted=false;
 function initAmbient(){
- const cv=$("#ambient");if(!cv||REDUCED)return;
+ const cv=$("#ambient");if(!cv||REDUCED||ambientStarted)return;ambientStarted=true;
  const c=cv.getContext("2d");let W2=0,H2=0,pts=[];
  function resize(){
   const dpr=Math.min(1.5,devicePixelRatio||1);W2=innerWidth;H2=innerHeight;cv.width=W2*dpr;cv.height=H2*dpr;c.setTransform(dpr,0,0,dpr,0,0);
@@ -658,6 +924,7 @@ function initAmbient(){
   c.globalAlpha=1;requestAnimationFrame(draw);
  })(0);
 }
+initA11y();
 initAmbient();
 renderHome();
 </script>
