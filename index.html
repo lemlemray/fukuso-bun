@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171512">
+<title>輻輳文 ― ハイコンテクスト対戦</title>
+<script src="mqtt.min.js"></script>
+<style>
+:root{--ink:#211d18;--paper:#f3ecdf;--paper2:#e9dfcd;--red:#a83a2c;--blue:#285d72;--gold:#b9822e;--muted:#756b5e;--line:#cbbda3;--card:#fffaf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#171512}body{margin:0;min-height:100svh;color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background:radial-gradient(circle at 18% 8%,rgba(168,58,44,.20),transparent 34%),radial-gradient(circle at 88% 22%,rgba(40,93,114,.22),transparent 36%),radial-gradient(circle at 55% 95%,rgba(185,130,46,.18),transparent 40%),var(--paper)}
+button,input,textarea{font:inherit}button{cursor:pointer}
+#app{width:min(680px,100%);margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ink);padding:4px 0 13px;margin-bottom:18px}
+.brand{line-height:1}.brand small{display:block;font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.34em;color:var(--muted);margin-bottom:6px}
+.brand strong{font-size:30px;letter-spacing:.16em;font-weight:600}.seal{width:42px;height:42px;border:1px solid var(--red);color:var(--red);display:grid;place-items:center;font-size:13px;line-height:1.05;writing-mode:vertical-rl;letter-spacing:.12em;transform:rotate(2deg)}
+.hero{position:relative;padding:22px 2px 8px;overflow:hidden}.hero h1{font-size:clamp(31px,9vw,52px);line-height:1.28;letter-spacing:.05em;margin:0;font-weight:600}
+.hero h1 em{font-style:normal;color:var(--red)}.hero p{font-size:16px;line-height:1.9;color:#4c4439;max-width:31em}
+.venn{height:128px;position:relative;margin:4px 0 2px}.venn i{position:absolute;width:112px;height:112px;border-radius:50%;mix-blend-mode:multiply;opacity:.48;border:1px solid rgba(33,29,24,.25)}
+.venn i:nth-child(1){left:8%;background:#d96c57}.venn i:nth-child(2){left:27%;top:14px;background:#e2b84f}.venn i:nth-child(3){left:46%;background:#6d9b8a}.venn i:nth-child(4){left:63%;top:14px;background:#5d87a5}.venn b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;letter-spacing:.2em;color:#2b2118}
+.panel{background:rgba(255,250,240,.82);border:1px solid var(--line);box-shadow:0 12px 35px rgba(60,45,25,.09);padding:18px;margin:14px 0}
+label{display:block;font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.18em;color:var(--muted);margin:0 0 7px}
+input,textarea{width:100%;border:1px solid #b9a98d;background:#fffdf7;color:var(--ink);border-radius:2px;padding:13px 14px;outline:none}
+input:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(168,58,44,.12)}
+.row{display:flex;gap:10px}.row>*{flex:1}.btn{border:1px solid var(--ink);background:var(--ink);color:#fff8ea;padding:14px 16px;border-radius:2px;letter-spacing:.12em;font-weight:700;min-height:52px}
+.btn.secondary{background:transparent;color:var(--ink)}.btn.red{background:var(--red);border-color:var(--red)}.btn:disabled{opacity:.38;cursor:not-allowed}
+.join{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}#code{text-transform:uppercase;letter-spacing:.35em;font-size:20px;text-align:center}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.how div{border-top:2px solid var(--ink);padding:10px 2px;font-size:13px;line-height:1.65}.how b{display:block;font-size:22px;color:var(--red);font-weight:500}
+.note,.muted{color:var(--muted);font-size:13px;line-height:1.7}.err{color:var(--red);min-height:1.5em;font-size:14px}
+details{font-size:14px;line-height:1.8;color:#554b3f}summary{cursor:pointer;letter-spacing:.1em}
+.roomcode{font-family:system-ui,sans-serif;font-size:48px;letter-spacing:.24em;text-align:center;padding:20px 0 8px;font-weight:750}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--red);margin:22px auto;animation:p 1.3s infinite}@keyframes p{50%{transform:scale(2.2);opacity:.25}}
+.scorebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:14px}
+.player{border-top:3px solid var(--red);padding-top:7px;min-width:0}.player:last-child{border-color:var(--blue);text-align:right}.player span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.player b{font-size:28px;font-weight:600}
+.round{text-align:center;font-family:system-ui,sans-serif;font-size:10px;letter-spacing:.18em;color:var(--muted)}.timer{font-family:system-ui,sans-serif;font-size:24px;letter-spacing:.04em;color:var(--ink);font-weight:750}.timer.low{color:var(--red)}
+.kicker{font-family:system-ui,sans-serif;font-size:10px;letter-spacing:.32em;color:var(--red);font-weight:800}
+h2{font-size:28px;line-height:1.35;margin:7px 0 8px;font-weight:600}h3{margin:4px 0 10px;font-size:20px}
+.contexts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+.ctx{position:relative;min-height:92px;padding:13px 12px 11px 42px;background:var(--card);border:1px solid var(--line);line-height:1.5;font-size:16px;overflow:hidden}
+.ctx:before{content:"";position:absolute;width:72px;height:72px;border-radius:50%;left:-25px;top:-18px;background:var(--c);opacity:.48;mix-blend-mode:multiply}
+.ctx .num{position:absolute;left:10px;top:9px;font-family:system-ui,sans-serif;font-weight:850;font-size:13px}.ctx small{display:block;font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.2em;color:var(--muted);margin-bottom:4px;position:relative}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}.links span{font-family:system-ui,sans-serif;font-size:11px;border:1px solid #b9a98d;border-radius:99px;padding:4px 8px;background:rgba(255,255,255,.45)}
+textarea{min-height:118px;resize:vertical;font-size:21px;line-height:1.75;letter-spacing:.03em}
+.count{display:flex;justify-content:space-between;font-family:system-ui,sans-serif;font-size:12px;color:var(--muted);margin:7px 0 12px}.count b.over{color:var(--red)}
+.sentence{font-size:clamp(23px,6.5vw,34px);line-height:1.75;letter-spacing:.035em;padding:24px 18px;background:#fffdf7;border-left:5px solid var(--red);box-shadow:0 10px 28px rgba(60,45,25,.08);margin:18px 0;overflow-wrap:anywhere}
+.candidates{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+.cand{text-align:left;min-height:76px;padding:12px;background:rgba(255,250,240,.9);border:1px solid var(--line);color:var(--ink);line-height:1.5;font-size:15px;position:relative}
+.cand.sel{background:#263f49;color:#fff7e8;border-color:#263f49;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}.cand.sel:after{content:"読";position:absolute;right:7px;top:5px;color:#e7bd68;font-size:12px}
+.wait{text-align:center;padding:34px 12px}.wait .big{font-size:54px;letter-spacing:.12em}
+.reveal{margin:16px 0;border:1px solid var(--line);background:rgba(255,250,240,.88);padding:16px}
+.reveal .sentence{font-size:21px;padding:16px;margin:12px 0}.constellation{display:block;width:min(300px,86vw);margin:2px auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{font-size:12px;padding:5px 8px;border:1px solid var(--line);color:#958876;background:#eee5d4}.chip.hit{color:#fff;background:#365d52;border-color:#365d52}
+.breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:12px}.breakdown div{background:#ece1cd;padding:9px 2px}.breakdown b{display:block;font-size:21px}.breakdown span{font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.08em;color:var(--muted)}
+.delta{font-size:18px;text-align:center;margin:16px 0;line-height:1.7}.delta b{font-size:28px;color:var(--red)}
+.final{text-align:center;padding:24px 4px}.final .crown{font-size:58px;color:var(--red)}.final h2{font-size:36px}
+.history{border-top:1px solid var(--line);padding:13px 0;line-height:1.7}.history small{color:var(--muted)}
+.footer{text-align:center;color:#9a8c76;font-size:11px;letter-spacing:.18em;margin-top:24px}
+@media(max-width:430px){#app{padding-left:13px;padding-right:13px}.contexts,.candidates{gap:7px}.ctx{font-size:14px;min-height:88px;padding-left:36px}.cand{font-size:14px}.how{grid-template-columns:1fr}.how div{display:grid;grid-template-columns:38px 1fr;align-items:start}.breakdown{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+"use strict";
+/* 輻輳文: six contexts, one sentence, another mind. */
+const CATS=["関係","過去","いま","もの・場所","本音","制約"];
+const COLORS=["#d96c57","#e2b84f","#6d9b8a","#5d87a5","#9a6aa0","#c07a45"];
+const EDGES=[[0,1],[1,4],[0,4],[2,3],[2,5],[3,5],[4,5],[1,3]];
+const ROUNDS=5, LIMIT=46, WRITE_SEC=120, READ_SEC=75;
+const SCENES=[
+["一本の傘",["十年ぶりの元恋人","言えなかった謝罪","終電間際の雨","一本の傘","もう少し一緒にいたい","相手には家庭がある"],["初対面の同僚","昨日告白した","晴れた朝","二枚の切符","早く一人になりたい","明日も必ず会える"]],
+["冷めた味噌汁",["母と息子","母は入院を隠していた","実家の台所","冷めた味噌汁","泊まっていってほしい","朝一番の新幹線"],["姉と弟","引っ越しを決めた","海辺のホテル","誕生日ケーキ","一人にしてほしい","一週間の休暇"]],
+["同じ湯呑み",["結婚五十年の夫婦","物忘れが進んだ","施設入所の前夜","対の湯呑み","名前を忘れてもそばにいる","荷物は一つだけ"],["新婚夫婦","大きな喧嘩をした","旅行の出発前","新しい時計","遠くへ行きたい","健康診断が近い"]],
+["最後の音",["師匠と弟子","弟子は一度破門された","最後の公演","傷だらけの楽器","認めてほしい","師匠の耳はもう聞こえない"],["ライバル同士","初舞台を控えている","授賞式の楽屋","新品の衣装","相手に勝ちたい","観客は満員"]],
+["柱の線",["兄と妹","父が亡くなった","実家を売る前日","柱の身長の線","家を残したい","借金の返済期限"],["幼なじみ","父が退院した","新居への引っ越し","庭のブランコ","早く出ていきたい","宝くじが当たった"]],
+["栞の手紙",["書店員と常連","毎週同じ詩集を立ち読みした","閉店の日","栞に挟まれた手紙","名前を知りたい","店は明日解体される"],["図書館員と学生","本を借りたままだった","開店の日","レジの小銭","値引きしてほしい","来月改装する"]],
+["港の鍵",["船員と妻","三年帰らなかった","嵐の港","錆びた家の鍵","許してほしい","玄関に知らない男の靴"],["漁師と娘","一週間航海した","穏やかな朝","新しい羅針盤","出世したい","船が満員"]],
+["空の弁当箱",["祖母と孫","祖母は戦争を語らなかった","停電の夜","空の弁当箱","今のうちに聞きたい","明日は手術"],["母と娘","料理が得意だった","祭りの昼","満員の食卓","秘密にしておきたい","明日は遠足"]],
+["破れた写真",["同級生","いじめを見て見ぬふりした","同窓会の帰り","破れた卒業写真","謝りたい","相手は覚えていないふり"],["部活の先輩後輩","一緒に優勝した","入学式の朝","新しい制服","告白したい","相手は待っている"]],
+["空の首輪",["老猫と飼い主","もう一匹の猫が死んだ","引っ越しの夜","空の首輪","まだ帰りを待っている","荷物は明日運ばれる"],["子犬と子ども","初めて家に来た","春の公園","赤いボール","外で遊びたい","雨が降りそう"]],
+["南の椅子",["建築家と施主","妻のために設計した","完成前に妻が亡くなった","南向きの空椅子","住むことができない","明日が引き渡し"],["大工と若夫婦","子どものために設計した","上棟式の日","大きな食卓","早く住みたい","予算が余った"]],
+["窓の桜",["医師と患者","二人は幼なじみ","余命を告げた後","病室の窓の桜","嘘でも笑ってほしい","面会時間は終わった"],["看護師と見舞客","昨日入院した","退院の朝","花束","検査を受けたい","病室が空いた"]],
+["二人分の食卓",["盗人と老婆","昔この老婆に助けられた","深夜に忍び込んだ","食卓の二人分の食事","もう盗めない","警察が近づいている"],["配達員と老婆","毎週荷物を届けた","昼の玄関","段ボール箱","早く帰りたい","住所が分からない"]],
+["合鍵",["恋人同士","遠距離が三年続いた","やっと同じ街に住めた","渡したばかりの合鍵","不安で愛を試したい","転勤の辞令が届いた"],["ルームメイト","昨日知り合った","旅行先のホテル","スーツケース","家賃を下げたい","休暇が始まった"]],
+["招待状のない席",["父と娘","離婚後ずっと会っていない","娘の結婚式","小さな靴","家族の席に座りたい","招待状はない"],["伯父と姪","毎年会っていた","卒業式","花束","写真を撮りたい","最前列に招かれた"]],
+["最後の一句",["俳人と編集者","句集はほとんど売れなかった","最後の一句を書く","机の枯葉","誰かの中に残りたい","締切まで一時間"],["小説家と読者","大ベストセラーになった","サイン会の昼","万年筆","休暇がほしい","締切は来年"]],
+["落とし物の手袋",["駅員と少女","毎朝同じ電車を見送った","卒業の日","落とし物の手袋","ありがとうと言いたい","路線は廃止される"],["運転士と観光客","初めての路線","夏休みの朝","カメラ","海を見たい","電車が遅れている"]],
+["塩の足りないスープ",["料理人と客","亡き妻の味を再現している","閉店間際","塩の足りないスープ","もう一度会いたい","レシピは焼失した"],["新人料理人と批評家","新作を考案した","開店直後","甘いデザート","星がほしい","食材が豊富"]],
+["二十分遅れの声",["宇宙飛行士と子ども","二年間の任務","通信が途切れかける","小さな地球の写真","誕生日を祝いたい","声は二十分遅れて届く"],["船長と乗客","一日の航海","穏やかな海","双眼鏡","島に着きたい","電波は良好"]],
+["一つの水筒",["敵同士の兵士","同じ故郷の歌を知っていた","雪の塹壕","一つの水筒","生きて帰りたい","夜明けに攻撃が再開する"],["味方同士の兵士","訓練で優勝した","夏の演習場","新しい銃","勲章がほしい","休戦が決まった"]],
+["温いおにぎり",["店主と万引きの少年","少年は妹に食べさせていた","捕まえた瞬間","温いおにぎり","怒ることができない","防犯カメラが作動中"],["店員と常連","毎日同じ物を買う","開店の朝","冷たい飲み物","売上を上げたい","カメラは故障中"]],
+["真ん中の空き",["離婚した二人","子どもの卒業式","記念写真を撮る","真ん中に空いた場所","家族に戻りたい","二人とも再婚している"],["新婚の二人","子どもの入学式","旅行写真を撮る","三人の笑顔","家を買いたい","両親が応援している"]],
+["妻の声",["老人と介護ロボット","亡き妻の声を覚えている","電池が切れかける","湯たんぽ","一人にしないでほしい","修理部品は廃番"],["子どもと玩具","昨日買ってもらった","充電が終わった","ぬいぐるみ","もっと遊びたい","新しい部品が届いた"]],
+["読めない楽譜",["盲目のピアニストと調律師","妻が残した未発表曲","演奏会の直前","点字のない楽譜","妻の音を聞きたい","ピアノの一音が狂っている"],["若いピアニストと教師","有名な練習曲","レッスンの朝","新しい楽譜","コンクールで勝ちたい","ピアノは完璧"]]
+];
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chars=s=>[...String(s).trim()].length;
+const clampName=s=>(String(s||"").trim().slice(0,10)||"あなた");
+let myId=sessionStorage.getItem("fukuso-id"); if(!myId){myId=Math.random().toString(36).slice(2,10);sessionStorage.setItem("fukuso-id",myId)}
+let mode=null,myIndex=0,myName="あなた",guestId=null,guestName="",roomCode="",state=null,started=false;
+let clients=[],ntfyES=null,msgCounter=0,seenMsg={},joinTimer=null,waitTimer=null,stateTimer=null,pending=null,pendingTimer=null;
+let selected=new Set(), localKey="", autoDoneKey="";
+function seeded(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
+function shuffle(a,rnd){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function candidates(sceneIdx,seed){
+ const sc=SCENES[sceneIdx];
+ return shuffle([...sc[1].map((text,i)=>({id:"t"+i,text})),...sc[2].map((text,i)=>({id:"d"+i,text}))],seeded(seed+sceneIdx*7919));
+}
+function scoreWriter(sentence,guess){
+ const g=new Set(guess||[]), correct=[0,1,2,3,4,5].filter(i=>g.has("t"+i));
+ const wrong=[...g].filter(x=>x[0]==="d").length;
+ const hitEdges=EDGES.filter(([a,b])=>correct.includes(a)&&correct.includes(b));
+ const len=chars(sentence);
+ const compression=correct.length>=3?(len<=24?6:len<=32?4:len<=40?2:0):0;
+ return {correct,wrong,hitEdges,contextPoints:correct.length*3,overlapPoints:hitEdges.length*2,compression,
+   writerPoints:correct.length*3+hitEdges.length*2+compression,readerPoints:correct.length*2-wrong};
+}
+function newState(names){
+ const seed=Math.floor(Math.random()*1e9), deck=shuffle(SCENES.map((_,i)=>i),seeded(seed)).slice(0,ROUNDS*2);
+ return {v:1,seed,names,scores:[0,0],overlaps:[0,0],round:1,phase:"write",deck,
+  scenes:[deck[0],deck[1]],sentences:[null,null],guesses:[null,null],result:null,history:[],
+  phaseEndsAt:Date.now()+WRITE_SEC*1000};
+}
+function bump(){state.v++}
+function setRound(r){
+ state.round=r;state.phase="write";state.scenes=[state.deck[(r-1)*2],state.deck[(r-1)*2+1]];
+ state.sentences=[null,null];state.guesses=[null,null];state.result=null;state.phaseEndsAt=Date.now()+WRITE_SEC*1000;
+}
+function applyAction(player,m){
+ if(!state||m.round!==state.round)return false;
+ if(m.kind==="sentence"&&state.phase==="write"&&state.sentences[player]==null){
+   let s=String(m.sentence||"").trim(); s=[...s].slice(0,LIMIT).join("")||"……";
+   state.sentences[player]=s;
+   if(state.sentences.every(x=>x!=null)){state.phase="read";state.phaseEndsAt=Date.now()+READ_SEC*1000}
+   bump();return true;
+ }
+ if(m.kind==="guess"&&state.phase==="read"&&state.guesses[player]==null){
+   const valid=new Set(candidates(state.scenes[1-player],state.seed+state.round*104729).map(x=>x.id));
+   state.guesses[player]=[...new Set(Array.isArray(m.guess)?m.guess:[])].filter(x=>valid.has(x)).slice(0,6);
+   if(state.guesses.every(x=>x!=null)){
+     const byWriter=[scoreWriter(state.sentences[0],state.guesses[1]),scoreWriter(state.sentences[1],state.guesses[0])];
+     const delta=[byWriter[0].writerPoints+byWriter[1].readerPoints,byWriter[1].writerPoints+byWriter[0].readerPoints];
+     state.result={byWriter,delta};state.scores=state.scores.map((x,i)=>x+delta[i]);
+     state.overlaps=state.overlaps.map((x,i)=>x+byWriter[i].hitEdges.length);
+     state.history.push({round:state.round,scenes:[...state.scenes],sentences:[...state.sentences],result:state.result});
+     state.phase="reveal";state.phaseEndsAt=0;
+   }
+   bump();return true;
+ }
+ if(m.kind==="next"&&state.phase==="reveal"){
+   if(state.round>=ROUNDS){state.phase="over";state.phaseEndsAt=0}else setRound(state.round+1);
+   bump();return true;
+ }
+ if(m.kind==="rematch"&&state.phase==="over"){
+   const names=state.names;state=newState(names);return true;
+ }
+ return false;
+}
+/* transport: MQTT brokers + ntfy, in parallel, deduplicated */
+const topic=()=>"shimazu/fukuso-bun/v1/"+roomCode;
+const ntfyTopic=()=>"shimazu-fukuso-bun-"+roomCode;
+function send(obj){
+ const m={...obj,mid:myId+"-"+(++msgCounter)+"-"+Math.random().toString(36).slice(2,7)}, payload=JSON.stringify(m);
+ clients.forEach(c=>{if(c.connected)c.publish(topic(),payload)});
+ try{fetch("https://ntfy.sh/"+ntfyTopic(),{method:"POST",body:payload,keepalive:true}).catch(()=>{})}catch(e){}
+}
+function receiveRaw(m){
+ if(!m||m.from===myId)return;
+ if(m.mid){if(seenMsg[m.mid])return;seenMsg[m.mid]=1;const k=Object.keys(seenMsg);if(k.length>400)k.slice(0,200).forEach(x=>delete seenMsg[x])}
+ handleMessage(m);
+}
+function broadcastState(){if(mode==="host"&&state&&guestId)send({t:"state",from:myId,to:guestId,state})}
+function connect(onReady,onFail){
+ let ready=false;const fail=setTimeout(()=>{if(!ready)onFail()},12000);
+ const mark=()=>{if(ready)return;ready=true;clearTimeout(fail);onReady();
+   if(mode==="guest"&&!started){send({t:"join",from:myId,name:myName});startJoinRetry()}
+   if(mode==="host"&&!started){send({t:"hostwait",from:myId});startWait()}};
+ try{ntfyES=new EventSource("https://ntfy.sh/"+ntfyTopic()+"/sse");ntfyES.onopen=mark;
+  ntfyES.onmessage=ev=>{try{const o=JSON.parse(ev.data);if(o.event==="message"&&o.message)receiveRaw(JSON.parse(o.message))}catch(e){}};
+  ntfyES.onerror=()=>{}}catch(e){}
+ if(typeof mqtt==="undefined")return;
+ ["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"].forEach(url=>{
+  let c;try{c=mqtt.connect(url,{clientId:"fb-"+myId+"-"+Math.random().toString(36).slice(2,6),connectTimeout:8000,reconnectPeriod:3000})}catch(e){return}
+  clients.push(c);c.on("connect",()=>c.subscribe(topic(),mark));
+  c.on("message",(tp,p)=>{try{receiveRaw(JSON.parse(p.toString()))}catch(e){}});c.on("error",()=>{});
+ });
+}
+function startJoinRetry(){clearInterval(joinTimer);joinTimer=setInterval(()=>{if(mode==="guest"&&!started)send({t:"join",from:myId,name:myName});else clearInterval(joinTimer)},2500)}
+function startWait(){clearInterval(waitTimer);waitTimer=setInterval(()=>{if(mode==="host"&&!started)send({t:"hostwait",from:myId});else clearInterval(waitTimer)},4000)}
+function startStateHeartbeat(){clearInterval(stateTimer);stateTimer=setInterval(()=>{if(mode==="host"&&started)broadcastState()},6000)}
+function handleMessage(m){
+ if(mode==="host"){
+  if(m.t==="join"){
+   if(started&&m.from!==guestId){send({t:"full",from:myId,to:m.from});return}
+   if(!started){guestId=m.from;guestName=clampName(m.name);started=true;state=newState([myName,guestName]);startStateHeartbeat();render()}
+   broadcastState();
+  }
+  if(m.t==="act"&&started&&m.from===guestId){if(applyAction(1,m.action||{}))render();broadcastState()}
+ }else if(mode==="guest"){
+  if(m.t==="hostwait"&&!started)send({t:"join",from:myId,name:myName});
+  if(m.t==="state"&&m.to===myId){
+   if(state&&m.state&&m.state.v===state.v&&m.state.seed===state.seed)return;
+   state=m.state;started=true;checkPending();render();
+  }
+  if(m.t==="full"&&m.to===myId){cleanup();renderHome("その部屋は、もう二人の文章で満ちています。")}
+ }
+}
+function cleanup(){[joinTimer,waitTimer,stateTimer,pendingTimer].forEach(clearInterval);clients.forEach(c=>{try{c.end(true)}catch(e){}});clients=[];if(ntfyES)ntfyES.close();ntfyES=null;started=false;state=null;mode=null;guestId=null;pending=null}
+function doAction(action){
+ if(mode==="host"){if(applyAction(0,action)){render();broadcastState()}return}
+ pending=action;send({t:"act",from:myId,action});
+ clearInterval(pendingTimer);pendingTimer=setInterval(()=>{if(pending)send({t:"act",from:myId,action:pending});else clearInterval(pendingTimer)},2200);
+ render();
+}
+function checkPending(){
+ if(!pending||!state)return;
+ const a=pending;let done=false;
+ if(a.kind==="sentence")done=state.round!==a.round||state.phase!=="write"||state.sentences[1]!=null;
+ if(a.kind==="guess")done=state.round!==a.round||state.phase!=="read"||state.guesses[1]!=null;
+ if(a.kind==="next")done=state.round!==a.round||state.phase!=="reveal";
+ if(a.kind==="rematch")done=state.phase!=="over";
+ if(done){pending=null;clearInterval(pendingTimer)}
+}
+/* screens */
+function header(){return `<header class="top"><div class="brand"><small>HIGH CONTEXT DUEL</small><strong>輻輳文</strong></div><div class="seal">一文対戦</div></header>`}
+function renderHome(error=""){
+ const room=(new URLSearchParams(location.search).get("room")||"").toUpperCase().slice(0,4);
+ app.innerHTML=header()+`
+ <section class="hero"><h1>説明するな。<br><em>重ねて</em>伝えよ。</h1>
+ <div class="venn"><i></i><i></i><i></i><i></i><b>一文</b></div>
+ <p>二つのスマホで遊ぶ、ハイコンテクストの対戦。あなただけに六つの文脈が渡されます。関係、過去、いま、もの、本音、制約。それを46文字以内の一文に捉えてください。</p></section>
+ <div class="how"><div><b>一</b><span>六つの文脈を受け取る。相手には見えません。</span></div><div><b>二</b><span>説明を並べず、一つの場面に重ねて一文を書く。</span></div><div><b>三</b><span>相手が読み取れた文脈と、その重なりが多いほど高得点。</span></div></div>
+ <section class="panel">
+  <label for="name">名前</label><input id="name" maxlength="10" autocomplete="name" placeholder="あなた">
+  <div style="height:14px"></div><button class="btn red" id="create" style="width:100%">部屋を作る</button>
+  <div class="join"><label for="code">相手の部屋コード</label><div class="row"><input id="code" maxlength="4" value="${esc(room)}" autocapitalize="characters" placeholder="ABCD"><button class="btn" id="join">入る</button></div></div>
+  <p class="err" id="err">${esc(error)}</p>
+  <details><summary>得点の仕組み</summary><p>相手に伝わった文脈は一つ3点。伝わった文脈同士に輻輳の線があると、一つの重なりにつき2点。三つ以上を短く捉えると圧縮点も付きます。読む側は正解一つ2点、読み違えは−1点。全5幕です。</p><p>ウェブのゲームなので、対戦中は二台とも画面を開いたままにしてください。</p></details>
+ </section><p class="footer">SIX CONTEXTS · ONE SENTENCE · ANOTHER MIND</p>`;
+ $("#create").onclick=()=>startOnline("host");
+ $("#join").onclick=()=>startOnline("guest");
+ $("#code").addEventListener("keydown",e=>{if(e.key==="Enter")startOnline("guest")});
+}
+function makeCode(){const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";return Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join("")}
+function startOnline(m){
+ myName=clampName($("#name").value);mode=m;myIndex=m==="host"?0:1;
+ roomCode=m==="host"?makeCode():$("#code").value.trim().toUpperCase();
+ if(m==="guest"&&roomCode.length!==4){$("#err").textContent="4文字の部屋コードを入れてください。";return}
+ app.innerHTML=header()+`<section class="panel wait"><div class="kicker">CONNECTING</div><div class="pulse"></div><p>文脈の回線を開いています。</p></section>`;
+ connect(()=>{if(mode==="host")renderWaiting();else if(!started)renderJoining()},
+   ()=>{cleanup();renderHome("接続できませんでした。電波のよい場所で、もう一度どうぞ。")});
+}
+function inviteURL(){return location.origin+location.pathname+"?room="+roomCode}
+function renderWaiting(){
+ app.innerHTML=header()+`<section class="panel"><div class="kicker" style="text-align:center">ROOM CODE</div><div class="roomcode">${roomCode}</div>
+ <p style="text-align:center;line-height:1.8">もう一台のスマホでこのページを開き、<br>このコードを入れてもらってください。</p><div class="pulse"></div>
+ <div class="row"><button class="btn secondary" id="copy">招待リンクをコピー</button><button class="btn" id="share">送る</button></div>
+ <p class="note" id="copied" style="text-align:center"></p></section>`;
+ $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(inviteURL());$("#copied").textContent="コピーしました。"}catch(e){$("#copied").textContent=inviteURL()}};
+ $("#share").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"輻輳文",text:"ハイコンテクスト対戦をしよう。部屋コード "+roomCode,url:inviteURL()})}catch(e){}}else $("#copy").click()};
+}
+function renderJoining(){app.innerHTML=header()+`<section class="panel wait"><div class="kicker">ROOM ${esc(roomCode)}</div><div class="pulse"></div><h2>相手の文章を<br>待っています</h2><p class="muted">部屋を作ったスマホの画面が開いているか確認してください。</p></section>`}
+function scorebar(){
+ return `<div class="scorebar"><div class="player"><span>${esc(state.names[0])}</span><b>${state.scores[0]}</b></div>
+ <div class="round">第 ${state.round} / ${ROUNDS} 幕<div class="timer" id="timer"></div></div>
+ <div class="player"><span>${esc(state.names[1])}</span><b>${state.scores[1]}</b></div></div>`;
+}
+function render(){
+ if(!state)return;
+ const key=state.seed+"-"+state.round+"-"+state.phase;
+ if(key!==localKey){localKey=key;selected=new Set();autoDoneKey=""}
+ if(state.phase==="write")renderWrite();
+ else if(state.phase==="read")renderRead();
+ else if(state.phase==="reveal")renderReveal();
+ else renderFinal();
+ updateTimer();
+}
+function renderWrite(){
+ const mine=state.sentences[myIndex]!=null||(pending&&pending.kind==="sentence");
+ if(mine){app.innerHTML=header()+scorebar()+`<section class="panel wait"><div class="big">封</div><h2>一文を封じました</h2><div class="pulse"></div><p class="muted">${esc(state.names[1-myIndex])}さんが、六つの文脈と格闘しています。</p></section>`;return}
+ const sc=SCENES[state.scenes[myIndex]];
+ app.innerHTML=header()+scorebar()+`
+ <div class="kicker">WRITE · あなただけの六文脈</div><h2>この全部が、<br>一文の中にいる。</h2>
+ <p class="muted">場面の芯は「${esc(sc[0])}」。ただし題名を書く必要はありません。相手が読み取れて、初めて文脈は存在します。</p>
+ <div class="contexts">${sc[1].map((x,i)=>`<div class="ctx" style="--c:${COLORS[i]}"><span class="num">${i+1}</span><small>${CATS[i]}</small>${esc(x)}</div>`).join("")}</div>
+ <label>輻輳の線　両端が伝わると重なりになる</label>
+ <div class="links">${EDGES.map(([a,b])=>`<span>${a+1} ― ${b+1}</span>`).join("")}</div>
+ <label for="sentence">46文字以内の一文</label>
+ <textarea id="sentence" maxlength="80" placeholder="説明ではなく、場面を。"></textarea>
+ <div class="count"><span>短く、深く。</span><b id="count">0 / ${LIMIT}</b></div>
+ <button class="btn red" id="submit" style="width:100%" disabled>この一文を封じる</button>`;
+ const ta=$("#sentence"),btn=$("#submit");
+ const upd=()=>{const n=chars(ta.value);$("#count").textContent=n+" / "+LIMIT;$("#count").classList.toggle("over",n>LIMIT);btn.disabled=n<4||n>LIMIT};
+ ta.addEventListener("input",upd);upd();
+ btn.onclick=()=>doAction({kind:"sentence",round:state.round,sentence:ta.value.trim()});
+}
+function renderRead(){
+ const mine=state.guesses[myIndex]!=null||(pending&&pending.kind==="guess");
+ if(mine){app.innerHTML=header()+scorebar()+`<section class="panel wait"><div class="big">読</div><h2>読みを封じました</h2><div class="pulse"></div><p class="muted">相手の読みが終わると、二つの一文が開きます。</p></section>`;return}
+ const other=1-myIndex, cands=candidates(state.scenes[other],state.seed+state.round*104729);
+ app.innerHTML=header()+scorebar()+`
+ <div class="kicker">READ · ${esc(state.names[other])}の一文</div><h2>書かれていないものを、<br>読み取れ。</h2>
+ <div class="sentence">${esc(state.sentences[other])}</div>
+ <p class="muted">この一文の裏にある文脈を、最大6つ選んでください。正解は6つ、紛れ込んだ別の文脈も6つあります。読み違えは−1点です。</p>
+ <div class="candidates">${cands.map(c=>`<button class="cand ${selected.has(c.id)?"sel":""}" data-id="${c.id}">${esc(c.text)}</button>`).join("")}</div>
+ <div class="count"><span>選んだ文脈</span><b>${selected.size} / 6</b></div>
+ <button class="btn" id="submit" style="width:100%" ${selected.size?"":"disabled"}>この読みで封じる</button>`;
+ document.querySelectorAll(".cand").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(selected.has(id))selected.delete(id);else if(selected.size<6)selected.add(id);renderRead();updateTimer()});
+ $("#submit").onclick=()=>doAction({kind:"guess",round:state.round,guess:[...selected]});
+}
+function constellation(result){
+ const pts=[[150,38],[238,82],[238,180],[150,224],[62,180],[62,82]];
+ const hit=new Set(result.correct), hitE=new Set(result.hitEdges.map(e=>e.join("-")));
+ return `<svg class="constellation" viewBox="0 0 300 262" role="img" aria-label="文脈の重なり">
+ ${EDGES.map(([a,b])=>`<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="${hitE.has(a+"-"+b)?"#a83a2c":"#cbbda3"}" stroke-width="${hitE.has(a+"-"+b)?4:1}" opacity="${hitE.has(a+"-"+b)?0.9:0.55}"/>`).join("")}
+ ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="35" fill="${hit.has(i)?COLORS[i]:"#d8cdb8"}" opacity="${hit.has(i)?0.68:0.38}" stroke="#554b3f" stroke-width="1"/><text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="17" font-family="system-ui" font-weight="800" fill="#211d18">${i+1}</text>`).join("")}
+ </svg>`;
+}
+function revealCard(w){
+ const r=state.result.byWriter[w],sc=SCENES[state.scenes[w]];
+ return `<section class="reveal"><div class="kicker">${esc(state.names[w])} · ${esc(sc[0])}</div>
+ <div class="sentence">${esc(state.sentences[w])}</div>${constellation(r)}
+ <div class="chips">${sc[1].map((x,i)=>`<span class="chip ${r.correct.includes(i)?"hit":""}">${i+1} ${esc(x)}</span>`).join("")}</div>
+ <div class="breakdown"><div><b>${r.correct.length}/6</b><span>伝わった文脈</span></div><div><b>${r.hitEdges.length}</b><span>重なり</span></div><div><b>+${r.compression}</b><span>圧縮</span></div><div><b>${r.writerPoints}</b><span>書く得点</span></div></div>
+ <p class="note">読んだ${esc(state.names[1-w])}さんは ${r.readerPoints>=0?"+":""}${r.readerPoints}点${r.wrong?`（読み違え${r.wrong}）`:""}。</p></section>`;
+}
+function renderReveal(){
+ const d=state.result.delta;
+ app.innerHTML=header()+scorebar()+`<div class="kicker">REVEAL · 輻輳が開く</div><h2>一文の裏側。</h2>
+ ${revealCard(myIndex)}${revealCard(1-myIndex)}
+ <p class="delta">この幕　${esc(state.names[0])} <b>+${d[0]}</b>　／　${esc(state.names[1])} <b>+${d[1]}</b></p>
+ <button class="btn red" id="next" style="width:100%">${state.round>=ROUNDS?"最終判定へ":"次の輻輳へ"}</button>
+ <p class="note" style="text-align:center">どちらが押しても進みます。相手が読み終わってからどうぞ。</p>`;
+ $("#next").onclick=()=>doAction({kind:"next",round:state.round});
+}
+function titleFor(i){const o=state.overlaps[i];return o>=28?"輻輳の中心":o>=20?"ハイコンテクストの建築家":o>=12?"行間の住人":o>=6?"余白の読み手":"説明の旅人"}
+function renderFinal(){
+ const [a,b]=state.scores, winner=a===b?-1:(a>b?0:1);
+ app.innerHTML=header()+scorebar()+`<section class="final"><div class="crown">${winner<0?"重":"勝"}</div>
+ <div class="kicker">FINAL</div><h2>${winner<0?"二つの文脈は、<br>完全に重なった。":esc(state.names[winner])+"の勝ち。"}</h2>
+ <p>${esc(state.names[0])}　${a}点・重なり${state.overlaps[0]}　「${titleFor(0)}」<br>${esc(state.names[1])}　${b}点・重なり${state.overlaps[1]}　「${titleFor(1)}」</p></section>
+ <section class="panel"><h3>五幕の一文</h3>${state.history.map(h=>`<div class="history"><small>第${h.round}幕</small><br>${esc(state.names[0])}「${esc(h.sentences[0])}」<br>${esc(state.names[1])}「${esc(h.sentences[1])}」</div>`).join("")}</section>
+ <button class="btn red" id="again" style="width:100%">もう一度、別の文脈で</button>`;
+ $("#again").onclick=()=>doAction({kind:"rematch",round:state.round});
+}
+function updateTimer(){
+ const el=$("#timer");if(!el||!state)return;
+ if(!state.phaseEndsAt){el.textContent="";return}
+ const left=Math.max(0,Math.ceil((state.phaseEndsAt-Date.now())/1000));
+ el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");el.classList.toggle("low",left<=15);
+ const key=state.seed+"-"+state.round+"-"+state.phase;
+ if(left===0&&autoDoneKey!==key){
+   autoDoneKey=key;
+   if(state.phase==="write"&&state.sentences[myIndex]==null&&!(pending&&pending.kind==="sentence")){
+     const v=($("#sentence")?.value||"").trim();doAction({kind:"sentence",round:state.round,sentence:[...v].slice(0,LIMIT).join("")||"……"});
+   }else if(state.phase==="read"&&state.guesses[myIndex]==null&&!(pending&&pending.kind==="guess")){
+     doAction({kind:"guess",round:state.round,guess:[...selected]});
+   }
+ }
+}
+setInterval(updateTimer,250);
+renderHome();
+</script>
+</body>
+</html>
