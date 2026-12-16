@@ -162,6 +162,7 @@ const SCENES=[
 ["妻の声",["老人と介護ロボット","亡き妻の声を覚えている","電池が切れかける","湯たんぽ","一人にしないでほしい","修理部品は廃番"],["子どもと玩具","昨日買ってもらった","充電が終わった","ぬいぐるみ","もっと遊びたい","新しい部品が届いた"]],
 ["読めない楽譜",["盲目のピアニストと調律師","妻が残した未発表曲","演奏会の直前","点字のない楽譜","妻の音を聞きたい","ピアノの一音が狂っている"],["若いピアニストと教師","有名な練習曲","レッスンの朝","新しい楽譜","コンクールで勝ちたい","ピアノは完璧"]]
 ];
+const SOLO_SENTENCES=["十年ぶりの君と一本の傘に入り、終電が来ても雨の中にいたかった。", "母は冷めた味噌汁を温め直し、「今夜は実家に泊まりなさい」と僕を見た。", "五十年の妻が施設へ行く前夜、対の湯呑みを並べ、名前を忘れても手を離さなかった。", "最後の公演で傷だらけの楽器を抱え、師匠、どうかこの音を認めてください。", "実家を売る前日、妹は柱の身長の線をなぞり、「兄ちゃん、残せないの」と聞いた。", "閉店の日、いつもの客の栞の手紙を前に、書店員の私は名前だけを知りたかった。", "嵐の港に帰った船員は錆びた家の鍵を握り、妻の許しだけを待っていた。", "停電の夜、祖母の空の弁当箱を前に、孫の私は昔のことを今聞きたかった。", "同窓会の帰り、破れた卒業写真を同級生へ見せ、「あの時はごめん」と言った。", "引っ越しの夜、老猫は空の首輪のそばで座り、私と一緒に帰りを待っていた。", "完成前に妻を亡くした施主は南の空椅子を見て、「住めない」と建築家に言った。", "余命を告げた医師の私に、患者は病室の桜を見て「嘘でも笑って」と言った。", "深夜に忍び込んだ盗人は、老婆の二人分の食事を見て、何も盗めず座った。", "やっと同じ街の恋人に合鍵を渡し、不安な私は「本当に来る？」と試した。", "娘の結婚式の隅で、父は小さな靴を握り、家族の席に座りたかった。", "机の枯葉を前に最後の一句を書き、俳人の私は編集者に「誰かに残れ」と託した。", "卒業の日、少女は落とし物の手袋を受け取り、駅員へ「ありがとう」と言った。", "閉店間際、客が塩の足りないスープを飲み、料理人の私は妻にもう一度会いたくなった。", "途切れかける通信で、宇宙飛行士は小さな地球の写真へ、子どもの誕生日を祝った。", "雪の塹壕で敵同士は一つの水筒を回し、どちらも生きて帰りたかった。", "万引きの少年を捕まえた店主は、温いおにぎりを見て、怒る言葉を失った。", "記念写真の真ん中の空きを見て、離婚した二人は家族に戻りたくなった。", "電池の切れる介護ロボットへ、老人は湯たんぽを抱き「一人にしないで」と言った。", "演奏会の直前、盲目のピアニストは点字のない楽譜に触れ、調律師へ妻の音を頼んだ。"];
 const $=s=>document.querySelector(s), app=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chars=s=>[...String(s).trim()].length;
@@ -223,6 +224,29 @@ function applyAction(player,m){
  }
  return false;
 }
+
+/* ===== 一人用: あらかじめ書かれた一文を読む ===== */
+let solo=null;
+function newSolo(seed=Math.floor(Math.random()*1e9)){
+ return {seed,deck:shuffle(SCENES.map((_,i)=>i),seeded(seed)).slice(0,ROUNDS),round:1,phase:"read",history:[],score:0};
+}
+function soloScene(){return solo.deck[solo.round-1]}
+function soloCandidates(){return candidates(soloScene(),solo.seed+solo.round*104729)}
+function soloAnswer(guess){
+ if(!solo||solo.phase!=="read")return false;
+ const valid=new Set(soloCandidates().map(x=>x.id));
+ const g=[...new Set(Array.isArray(guess)?guess:[])].filter(x=>valid.has(x));
+ if(g.length!==4)return false;
+ const scene=soloScene(),correct=[0,1,2,3].filter(i=>g.includes("t"+i));
+ solo.history.push({round:solo.round,scene,sentence:SOLO_SENTENCES[scene],guess:g,correct,points:correct.length});
+ solo.score+=correct.length;solo.phase="reveal";return true;
+}
+function soloNext(){
+ if(!solo||solo.phase!=="reveal")return false;
+ if(solo.round>=ROUNDS)solo.phase="over";else{solo.round++;solo.phase="read"}
+ return true;
+}
+function soloTitle(n){return n>=11?"一文の名探偵":n>=9?"行間の読み手":n>=7?"余白の読み手":n>=4?"言葉の旅人":"はじめの一歩"}
 /* transport: MQTT brokers + ntfy, in parallel, deduplicated */
 const topic=()=>"shimazu/fukuso-bun/v1/"+roomCode;
 const ntfyTopic=()=>"shimazu-fukuso-bun-"+roomCode;
@@ -295,8 +319,9 @@ function renderHome(error=""){
  app.innerHTML=header()+`
  <section class="hero"><h1>説明するな。<br><em>重ねて</em>伝えよ。</h1>
  <div class="venn"><i></i><i></i><i></i><i></i><b>一文</b></div>
- <p>スマホ2台で遊ぶ、ないしょのカードを短い一文で伝え合うゲームです。</p></section>
- <section class="mission"><p class="job">ルールは、これだけです</p>
+ <p>ないしょのカードを、短い一文で伝えるゲームです。一人でも、二人でも遊べます。</p></section>
+ <section class="panel"><h3>一人で遊ぶ</h3><p style="line-height:1.8">部屋も接続もいりません。あらかじめ書かれた一文を読んで、8個のカードから本当の4枚を当ててください。全3回、12点満点、時間制限はありません。</p><button class="btn red" id="solo" style="width:100%;font-size:19px">一人で遊ぶ</button></section>
+ <section class="mission"><p class="job">二人で遊ぶときのルールは、これだけです</p>
  <p><b>やることは、2つだけです。</b></p>
  <p><b>1．書く。</b>あなただけに、ないしょのカードが4枚出ます。相手には見えません。その4つのことが伝わるように、40文字以内で文を1つ書いてください。</p>
  <p><b>2．当てる。</b>次に、相手の文だけが届きます。8個のカードの中から、相手の本当のカードだと思うものを4つ選んでください。</p>
@@ -304,7 +329,7 @@ function renderHome(error=""){
  <p>当たったカード1枚につき、書いた人に2点、読んだ人に1点が入ります。点はこれだけです。困らせるゲームではありません。</p>
  <div class="example"><b>例</b>　カードが「雨／傘がない／友だちを待っている」なら<br><span class="good">○ 雨の校門で、傘のない僕は、君が来るまで待っていた。</span><br><span class="bad">× 雨です。傘がありません。友だちを待っています。</span></div></section>
  <section class="demo" aria-label="デモ動画">
-  <div class="demo-head"><strong>▶ まず、デモ動画を見る</strong><span>2分9秒・小学生にもわかる声の説明</span></div>
+  <div class="demo-head"><strong>▶ 二人用のデモ動画を見る</strong><span>2分9秒・小学生にもわかる声の説明</span></div>
   <video controls playsinline preload="metadata" poster="demo-poster.jpg">
    <source src="demo-simple.mp4" type="video/mp4">
    お使いのブラウザでは動画を再生できません。
@@ -312,7 +337,7 @@ function renderHome(error=""){
   <p>音を出して見てください。AさんとBさんのスマホを並べ、カードが出るところから当てるまでを、声の言葉で一つずつ説明します。</p>
  </section>
  <div class="how"><div><b>一</b><span>カードを4枚受け取る。相手には見えません。</span></div><div><b>二</b><span>4つのことが伝わる文を、40文字以内で書く。時間制限なし。</span></div><div><b>三</b><span>8個から4つ当てる。3回の合計で勝敗が決まる。</span></div></div>
- <section class="panel">
+ <section class="panel"><h3>二人で遊ぶ</h3><p style="line-height:1.8">スマホ2台で、部屋を作って遊びます。</p>
   <label for="name">名前</label><input id="name" maxlength="10" autocomplete="name" placeholder="あなた">
   <div style="height:14px"></div><button class="btn red" id="create" style="width:100%">部屋を作る</button>
   <div class="join"><label for="code">相手の部屋コード</label><div class="row"><input id="code" maxlength="4" value="${esc(room)}" autocapitalize="characters" placeholder="ABCD"><button class="btn" id="join">入る</button></div></div>
@@ -320,6 +345,7 @@ function renderHome(error=""){
   <details><summary>点の数え方</summary><p>当たったカード1枚につき、書いた人に2点、読んだ人に1点が入ります。点はこれだけです。3回やって、点が多い人の勝ちです。</p><p>ウェブのゲームなので、遊んでいる間は二台とも画面を開いたままにしてください。</p></details>
  </section><p class="footer">FOUR CARDS · ONE SENTENCE · ANOTHER MIND</p>`;
  enhanceScreen();
+ $("#solo").onclick=()=>{solo=newSolo();selected=new Set();renderSolo();phaseShow("read")};
  $("#create").onclick=()=>startOnline("host");
  $("#join").onclick=()=>startOnline("guest");
  $("#code").addEventListener("keydown",e=>{if(e.key==="Enter")startOnline("guest")});
@@ -472,6 +498,70 @@ function renderFinal(){
  ${finalDetail()}
  <button class="btn red" id="again" style="width:100%">もう一度遊ぶ</button>`;
  $("#again").onclick=()=>doAction({kind:"rematch",round:state.round});
+}
+
+
+function soloBar(){
+ return `<div class="scorebar"><div class="player"><span>一人用</span><b>${solo.score}</b></div>
+ <div class="round">第${solo.round}回 / ${ROUNDS}回<div class="no-limit">時間制限なし</div></div>
+ <div class="player"><span>満点</span><b>12</b></div></div>`;
+}
+function renderSolo(){
+ if(!solo)return;
+ if(solo.phase==="read")renderSoloRead();
+ else if(solo.phase==="reveal")renderSoloReveal();
+ else renderSoloFinal();
+ enhanceScreen();
+}
+function renderSoloRead(){
+ const scene=soloScene(),cands=soloCandidates();
+ app.innerHTML=header()+soloBar()+`
+ <div class="kicker">SOLO · 一人用</div><h2>この一文のカードを、<br>当ててください。</h2>
+ <div class="sentence">${esc(SOLO_SENTENCES[scene])}</div>
+ <section class="mission"><p class="job">いまやること</p>
+ <p>上の文だけを読んで、下の8個の中から、<b>本当のカードだと思うものを4つ</b>選んでください。</p>
+ <p>本当のカードは4個、まちがいのカードも4個あります。当たった1枚で1点です。<b>時間制限はありません。</b></p></section>
+ <div class="candidates">${cands.map(c=>`<button class="cand ${selected.has(c.id)?"sel":""}" data-id="${c.id}">${esc(c.text)}</button>`).join("")}</div>
+ <div class="count"><span>選んだカード</span><b>${selected.size} / 4</b></div>
+ <button class="btn" id="submit" style="width:100%" ${selected.size===4?"":"disabled"}>これで決める</button>
+ <p style="text-align:center;margin-top:14px"><button class="btn secondary" id="home">最初に戻る</button></p>`;
+ document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<4){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}const y=window.scrollY;renderSoloRead();enhanceScreen();window.scrollTo(0,y)});
+ $("#submit").onclick=()=>{if(soloAnswer([...selected])){selected=new Set();renderSolo();phaseShow("reveal");window.scrollTo(0,0)}};
+ $("#home").onclick=()=>{solo=null;renderHome()};
+}
+function renderSoloReveal(){
+ const h=solo.history[solo.history.length-1],cards=sceneCards(h.scene,1);
+ app.innerHTML=header()+soloBar()+`<div class="kicker">REVEAL · 答え合わせ</div><h2>一文の裏側。</h2>
+ <section class="reveal"><div class="kicker">場面：${esc(SCENES[h.scene][0])}</div>
+ <div class="sentence">${esc(h.sentence)}</div>
+ <p><b>4枚のうち${h.correct.length}枚を当てました。${h.points}点です。</b></p>
+ <div class="chips">${cards.map((x,i)=>`<span class="chip ${h.correct.includes(i)?"hit":""}">${h.correct.includes(i)?"○":"×"} ${CATS[i]}：${esc(x)}</span>`).join("")}</div>
+ <p class="note">○は当てたカード、×は見落としたカードです。</p></section>
+ <button class="btn red" id="next" style="width:100%">${solo.round>=ROUNDS?"結果を見る":"次の回へ"}</button>`;
+ $("#next").onclick=()=>{soloNext();selected=new Set();renderSolo();phaseShow(solo.phase);window.scrollTo(0,0)};
+}
+function soloDetail(){
+ return `<section class="panel detail"><h3>この3回の、詳しい説明</h3>
+ <p><b>12枚のうち${solo.score}枚を当てました。</b>当たったカード1枚で1点、12点満点です。</p>
+ <h3>回ごとの説明</h3>
+ ${solo.history.map(h=>{const cards=sceneCards(h.scene,1),miss=[0,1,2,3].filter(i=>!h.correct.includes(i)),card=i=>`${CATS[i]}「${esc(cards[i])}」`;
+  return `<h4>第${h.round}回　${h.points}点（場面：${esc(SCENES[h.scene][0])}）</h4>
+  <div class="sent">「${esc(h.sentence)}」</div>
+  <p>${chars(h.sentence)}文字の文でした。本当の4枚は、${[0,1,2,3].map(card).join("、")}です。</p>
+  ${h.correct.length?`<p class="ok">当てたカード</p><ul>${h.correct.map(i=>`<li>${card(i)}</li>`).join("")}</ul>`:`<p class="ng">当てたカードはありませんでした。</p>`}
+  ${miss.length?`<p class="ng">見落としたカード</p><ul>${miss.map(i=>`<li>${card(i)}</li>`).join("")}</ul>`:`<p class="ok">4枚すべてを当てました。</p>`}
+  <div class="calc">当てたカード ${h.correct.length}枚 × 1点 ＝ ${h.points}点</div>`}).join("")}
+ </section>`;
+}
+function renderSoloFinal(){
+ app.innerHTML=header()+soloBar()+`<section class="final"><div class="crown">読</div>
+ <div class="kicker">FINAL · 一人用</div><h2>${solo.score}点 / 12点</h2>
+ <p>12枚のうち${solo.score}枚を当てました。<br>「${soloTitle(solo.score)}」</p></section>
+ ${soloDetail()}
+ <button class="btn red" id="again" style="width:100%">もう一度</button>
+ <p style="text-align:center;margin-top:14px"><button class="btn secondary" id="home">最初に戻る</button></p>`;
+ $("#again").onclick=()=>{solo=newSolo();selected=new Set();renderSolo();phaseShow("read");window.scrollTo(0,0)};
+ $("#home").onclick=()=>{solo=null;renderHome();window.scrollTo(0,0)};
 }
 
 /* ===== JavaScript演出: 文脈の粒子・金粉・音・幕開け ===== */
