@@ -115,6 +115,11 @@ textarea:focus{box-shadow:0 0 0 3px rgba(168,58,44,.14),0 14px 40px rgba(185,130
 #curtain span{display:block;margin-top:14px;font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.42em;color:#e9dfcd}
 @keyframes curtain{0%{opacity:0;clip-path:inset(0 50% 0 50%)}22%,68%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 100% 0)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}body:before{display:none}}
+.mission{margin:18px 0;padding:18px 18px 14px;background:#fffdf7;border:2px solid var(--red);border-radius:14px;box-shadow:0 12px 30px rgba(60,45,25,.10);line-height:1.85}
+.mission b{color:var(--red)}.mission p{margin:0 0 10px}.mission .job{font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.12em;color:var(--red);font-size:13px}
+.mission .example{margin-top:12px;padding:12px 14px;background:#f3ecdf;border-radius:10px;font-size:15px}
+.mission .example .good{color:#285d72;font-weight:700}.mission .example .bad{color:#756b5e}
+.no-limit{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.08em;color:var(--blue);font-weight:800;margin-top:3px;white-space:nowrap}
 </style>
 </head>
 <body><canvas id="ambient"></canvas><main id="app"></main><canvas id="burst"></canvas><div id="curtain" aria-hidden="true"></div><button id="soundBtn" aria-label="効果音のオンオフ">♪</button>
@@ -124,7 +129,7 @@ textarea:focus{box-shadow:0 0 0 3px rgba(168,58,44,.14),0 14px 40px rgba(185,130
 const CATS=["関係","過去","いま","もの・場所","本音","制約"];
 const COLORS=["#d96c57","#e2b84f","#6d9b8a","#5d87a5","#9a6aa0","#c07a45"];
 const EDGES=[[0,1],[1,4],[0,4],[2,3],[2,5],[3,5],[4,5],[1,3]];
-const ROUNDS=5, LIMIT=46, WRITE_SEC=120, READ_SEC=75;
+const ROUNDS=5, LIMIT=46;
 const SCENES=[
 ["一本の傘",["十年ぶりの元恋人","言えなかった謝罪","終電間際の雨","一本の傘","もう少し一緒にいたい","相手には家庭がある"],["初対面の同僚","昨日告白した","晴れた朝","二枚の切符","早く一人になりたい","明日も必ず会える"]],
 ["冷めた味噌汁",["母と息子","母は入院を隠していた","実家の台所","冷めた味噌汁","泊まっていってほしい","朝一番の新幹線"],["姉と弟","引っ越しを決めた","海辺のホテル","誕生日ケーキ","一人にしてほしい","一週間の休暇"]],
@@ -158,7 +163,7 @@ const clampName=s=>(String(s||"").trim().slice(0,10)||"あなた");
 let myId=sessionStorage.getItem("fukuso-id"); if(!myId){myId=Math.random().toString(36).slice(2,10);sessionStorage.setItem("fukuso-id",myId)}
 let mode=null,myIndex=0,myName="あなた",guestId=null,guestName="",roomCode="",state=null,started=false;
 let clients=[],ntfyES=null,msgCounter=0,seenMsg={},joinTimer=null,waitTimer=null,stateTimer=null,pending=null,pendingTimer=null;
-let selected=new Set(), localKey="", autoDoneKey="";
+let selected=new Set(), localKey="";
 function seeded(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
 function shuffle(a,rnd){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function candidates(sceneIdx,seed){
@@ -178,19 +183,19 @@ function newState(names){
  const seed=Math.floor(Math.random()*1e9), deck=shuffle(SCENES.map((_,i)=>i),seeded(seed)).slice(0,ROUNDS*2);
  return {v:1,seed,names,scores:[0,0],overlaps:[0,0],round:1,phase:"write",deck,
   scenes:[deck[0],deck[1]],sentences:[null,null],guesses:[null,null],result:null,history:[],
-  phaseEndsAt:Date.now()+WRITE_SEC*1000};
+  phaseEndsAt:0};
 }
 function bump(){state.v++}
 function setRound(r){
  state.round=r;state.phase="write";state.scenes=[state.deck[(r-1)*2],state.deck[(r-1)*2+1]];
- state.sentences=[null,null];state.guesses=[null,null];state.result=null;state.phaseEndsAt=Date.now()+WRITE_SEC*1000;
+ state.sentences=[null,null];state.guesses=[null,null];state.result=null;state.phaseEndsAt=0;
 }
 function applyAction(player,m){
  if(!state||m.round!==state.round)return false;
  if(m.kind==="sentence"&&state.phase==="write"&&state.sentences[player]==null){
    let s=String(m.sentence||"").trim(); s=[...s].slice(0,LIMIT).join("")||"……";
    state.sentences[player]=s;
-   if(state.sentences.every(x=>x!=null)){state.phase="read";state.phaseEndsAt=Date.now()+READ_SEC*1000}
+   if(state.sentences.every(x=>x!=null)){state.phase="read";state.phaseEndsAt=0}
    bump();return true;
  }
  if(m.kind==="guess"&&state.phase==="read"&&state.guesses[player]==null){
@@ -287,7 +292,7 @@ function renderHome(error=""){
  app.innerHTML=header()+`
  <section class="hero"><h1>説明するな。<br><em>重ねて</em>伝えよ。</h1>
  <div class="venn"><i></i><i></i><i></i><i></i><b>一文</b></div>
- <p>二つのスマホで遊ぶ、ハイコンテクストの対戦。あなただけに六つの文脈が渡されます。関係、過去、いま、もの、本音、制約。それを46文字以内の一文に捉えてください。</p></section>
+ <p>二つのスマホで遊ぶ、ハイコンテクストの対戦。あなただけに六つの文脈が渡されます。関係、過去、いま、もの、本音、制約。カードの言葉を並べるのではなく、六つのことが一つの場面として伝わる46文字以内の文を、一つ書いてください。時間制限はありません。</p></section>
  <section class="demo" aria-label="デモ動画">
   <div class="demo-head"><strong>▶ まず、デモ動画を見る</strong><span>2分23秒・小学生にもわかる声の説明</span></div>
   <video controls playsinline preload="metadata" poster="demo-poster.jpg">
@@ -296,7 +301,7 @@ function renderHome(error=""){
   </video>
   <p>音を出して見てください。AさんとBさんのスマホを並べ、カードが出るところから当てるまでを、声の言葉で一つずつ説明します。</p>
  </section>
- <div class="how"><div><b>一</b><span>六つの文脈を受け取る。相手には見えません。</span></div><div><b>二</b><span>説明を並べず、一つの場面に重ねて一文を書く。</span></div><div><b>三</b><span>相手が読み取れた文脈と、その重なりが多いほど高得点。</span></div></div>
+ <div class="how"><div><b>一</b><span>六つの文脈を受け取る。相手には見えません。</span></div><div><b>二</b><span>六つのことが伝わる一つの場面を、46文字以内で書く。時間制限なし。</span></div><div><b>三</b><span>相手が読み取れた文脈と、その重なりが多いほど高得点。</span></div></div>
  <section class="panel">
   <label for="name">名前</label><input id="name" maxlength="10" autocomplete="name" placeholder="あなた">
   <div style="height:14px"></div><button class="btn red" id="create" style="width:100%">部屋を作る</button>
@@ -330,19 +335,19 @@ function renderWaiting(){
 function renderJoining(){app.innerHTML=header()+`<section class="panel wait"><div class="kicker">ROOM ${esc(roomCode)}</div><div class="pulse"></div><h2>相手の文章を<br>待っています</h2><p class="muted">部屋を作ったスマホの画面が開いているか確認してください。</p></section>`}
 function scorebar(){
  return `<div class="scorebar"><div class="player"><span>${esc(state.names[0])}</span><b>${state.scores[0]}</b></div>
- <div class="round">第 ${state.round} / ${ROUNDS} 幕<div class="timer" id="timer"></div></div>
+ <div class="round">第 ${state.round} / ${ROUNDS} 幕<div class="no-limit">時間制限なし</div></div>
  <div class="player"><span>${esc(state.names[1])}</span><b>${state.scores[1]}</b></div></div>`;
 }
 function render(){
  if(!state)return;
  const key=state.seed+"-"+state.round+"-"+state.phase;
  const phaseChanged=key!==localKey;
- if(phaseChanged){localKey=key;selected=new Set();autoDoneKey=""}
+ if(phaseChanged){localKey=key;selected=new Set()}
  if(state.phase==="write")renderWrite();
  else if(state.phase==="read")renderRead();
  else if(state.phase==="reveal")renderReveal();
  else renderFinal();
- updateTimer();enhanceScreen();
+ enhanceScreen();
  if(phaseChanged)phaseShow(state.phase);
 }
 function renderWrite(){
@@ -350,14 +355,19 @@ function renderWrite(){
  if(mine){app.innerHTML=header()+scorebar()+`<section class="panel wait"><div class="big">封</div><h2>一文を封じました</h2><div class="pulse"></div><p class="muted">${esc(state.names[1-myIndex])}さんが、六つの文脈と格闘しています。</p></section>`;return}
  const sc=SCENES[state.scenes[myIndex]];
  app.innerHTML=header()+scorebar()+`
- <div class="kicker">WRITE · あなただけの六文脈</div><h2>この全部が、<br>一文の中にいる。</h2>
- <p class="muted">場面の芯は「${esc(sc[0])}」。ただし題名を書く必要はありません。相手が読み取れて、初めて文脈は存在します。</p>
+ <div class="kicker">WRITE · あなただけの六文脈</div><h2>6枚のないしょを、<br>1つの文にしてください。</h2>
+ <section class="mission"><p class="job">あなたの仕事</p>
+ <p>下の6枚は、<b>あなただけに見える「ないしょのカード」</b>です。相手には見えません。</p>
+ <p>カードの言葉をそのまま並べるのではなく、<b>6つのことが一つの場面として伝わる、46文字以内の文を1つ</b>書いてください。</p>
+ <p>相手は、あなたの文だけを読んで、12個の中から本当の6枚を当てます。<b>時間制限はありません。</b>ゆっくり考えて大丈夫です。</p>
+ <div class="example"><b>例</b>　カードが「雨／傘がない／友だちを待っている」なら<br><span class="good">○ 雨の校門で、傘のない僕は、君が来るまで待っていた。</span><br><span class="bad">× 雨です。傘がありません。友だちを待っています。（カードを並べただけ）</span></div></section>
+ <p class="muted">場面の芯は「${esc(sc[0])}」。題名そのものを書く必要はありません。</p>
  <div class="contexts">${sc[1].map((x,i)=>`<div class="ctx" style="--c:${COLORS[i]};--i:${i}"><span class="num">${i+1}</span><small>${CATS[i]}</small>${esc(x)}</div>`).join("")}</div>
  <label>輻輳の線　両端が伝わると重なりになる</label>
  <div class="links">${EDGES.map(([a,b])=>`<span>${a+1} ― ${b+1}</span>`).join("")}</div>
- <label for="sentence">46文字以内の一文</label>
- <textarea id="sentence" maxlength="80" placeholder="説明ではなく、場面を。"></textarea>
- <div class="count"><span>短く、深く。</span><b id="count">0 / ${LIMIT}</b></div>
+ <label for="sentence">あなたが書く文　46文字以内・時間制限なし</label>
+ <textarea id="sentence" maxlength="80" placeholder="6つのことが伝わる、一つの場面を書いてください。"></textarea>
+ <div class="count"><span>短く、深く。急がなくて大丈夫です。</span><b id="count">0 / ${LIMIT}</b></div>
  <button class="btn red" id="submit" style="width:100%" disabled>この一文を封じる</button>`;
  const ta=$("#sentence"),btn=$("#submit");
  const upd=()=>{const n=chars(ta.value);$("#count").textContent=n+" / "+LIMIT;$("#count").classList.toggle("over",n>LIMIT);btn.disabled=n<4||n>LIMIT};
@@ -371,11 +381,11 @@ function renderRead(){
  app.innerHTML=header()+scorebar()+`
  <div class="kicker">READ · ${esc(state.names[other])}の一文</div><h2>書かれていないものを、<br>読み取れ。</h2>
  <div class="sentence">${esc(state.sentences[other])}</div>
- <p class="muted">この一文の裏にある文脈を、最大6つ選んでください。正解は6つ、紛れ込んだ別の文脈も6つあります。読み違えは−1点です。</p>
+ <p class="muted">あなたの仕事は、この文だけから、相手の「ないしょのカード」6枚を当てることです。下の12個のうち本当のカードは6個、まちがいのカードも6個あります。合っていると思うものを最大6つ選んでください。時間制限はありません。読み違えは−1点です。</p>
  <div class="candidates">${cands.map(c=>`<button class="cand ${selected.has(c.id)?"sel":""}" data-id="${c.id}">${esc(c.text)}</button>`).join("")}</div>
  <div class="count"><span>選んだ文脈</span><b>${selected.size} / 6</b></div>
  <button class="btn" id="submit" style="width:100%" ${selected.size?"":"disabled"}>この読みで封じる</button>`;
- document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<6){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}renderRead();updateTimer()});
+ document.querySelectorAll(".cand").forEach(b=>b.onclick=e=>{const id=b.dataset.id;if(selected.has(id)){selected.delete(id);tone(330,.08,.035)}else if(selected.size<6){selected.add(id);tone(660+selected.size*55,.16,.05);burstAt(e.clientX,e.clientY,18)}renderRead()});
  $("#submit").onclick=()=>doAction({kind:"guess",round:state.round,guess:[...selected]});
 }
 function constellation(result){
@@ -413,22 +423,6 @@ function renderFinal(){
  <button class="btn red" id="again" style="width:100%">もう一度、別の文脈で</button>`;
  $("#again").onclick=()=>doAction({kind:"rematch",round:state.round});
 }
-function updateTimer(){
- const el=$("#timer");if(!el||!state)return;
- if(!state.phaseEndsAt){el.textContent="";return}
- const left=Math.max(0,Math.ceil((state.phaseEndsAt-Date.now())/1000));
- el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");el.classList.toggle("low",left<=15);
- const key=state.seed+"-"+state.round+"-"+state.phase;
- if(left===0&&autoDoneKey!==key){
-   autoDoneKey=key;
-   if(state.phase==="write"&&state.sentences[myIndex]==null&&!(pending&&pending.kind==="sentence")){
-     const v=($("#sentence")?.value||"").trim();doAction({kind:"sentence",round:state.round,sentence:[...v].slice(0,LIMIT).join("")||"……"});
-   }else if(state.phase==="read"&&state.guesses[myIndex]==null&&!(pending&&pending.kind==="guess")){
-     doAction({kind:"guess",round:state.round,guess:[...selected]});
-   }
- }
-}
-setInterval(updateTimer,250);
 
 /* ===== JavaScript演出: 文脈の粒子・金粉・音・幕開け ===== */
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
