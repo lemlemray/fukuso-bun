@@ -118,6 +118,12 @@ textarea:focus{box-shadow:0 0 0 3px rgba(168,58,44,.14),0 14px 40px rgba(185,130
 .mission{margin:18px 0;padding:18px 18px 14px;background:#fffdf7;border:2px solid var(--red);border-radius:14px;box-shadow:0 12px 30px rgba(60,45,25,.10);line-height:1.85}
 .mission b{color:var(--red)}.mission p{margin:0 0 10px}.mission .job{font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.12em;color:var(--red);font-size:13px}
 .mission .example{margin-top:12px;padding:12px 14px;background:#f3ecdf;border-radius:10px;font-size:15px}
+
+.detail{line-height:1.9;font-size:16px}.detail h3{font-size:22px;margin:6px 0 12px}.detail h4{font-size:18px;margin:20px 0 6px;color:var(--red)}
+.detail p{margin:0 0 10px}.detail ul{margin:4px 0 12px;padding-left:1.3em}.detail li{margin:3px 0}
+.detail .calc{background:#f3ecdf;border-radius:10px;padding:12px 14px;margin:10px 0}
+.detail .sent{font-size:19px;font-weight:700;background:#fffdf7;border-left:5px solid var(--red);padding:12px 14px;margin:8px 0}
+.detail .ok{color:#285d52;font-weight:700}.detail .ng{color:#756b5e}
 .mission .example .good{color:#285d72;font-weight:700}.mission .example .bad{color:#756b5e}
 .no-limit{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.08em;color:var(--blue);font-weight:800;margin-top:3px;white-space:nowrap}
 </style>
@@ -427,12 +433,56 @@ function renderReveal(){
  $("#next").onclick=()=>doAction({kind:"next",round:state.round});
 }
 function titleFor(i){const o=state.overlaps[i];return o>=28?"輻輳の中心":o>=20?"ハイコンテクストの建築家":o>=12?"行間の住人":o>=6?"余白の読み手":"説明の旅人"}
+
+function totalsFor(i){
+ const write=state.history.reduce((n,h)=>n+h.result.byWriter[i].writerPoints,0);
+ const read=state.history.reduce((n,h)=>n+h.result.byWriter[1-i].readerPoints,0);
+ const sent=state.history.reduce((n,h)=>n+h.result.byWriter[i].correct.length,0);
+ const got=state.history.reduce((n,h)=>n+h.result.byWriter[1-i].correct.length,0);
+ const wrong=state.history.reduce((n,h)=>n+h.result.byWriter[1-i].wrong,0);
+ const comp=state.history.reduce((n,h)=>n+h.result.byWriter[i].compression,0);
+ return {write,read,sent,got,wrong,comp};
+}
+function detailCard(h,w){
+ const r=h.result.byWriter[w],sc=SCENES[h.scenes[w]],miss=[0,1,2,3,4,5].filter(i=>!r.correct.includes(i));
+ const card=i=>`${CATS[i]}「${esc(sc[1][i])}」`;
+ return `<h4>${esc(state.names[w])}さんの文（場面：${esc(sc[0])}）</h4>
+ <div class="sent">「${esc(h.sentences[w])}」</div>
+ <p>${chars(h.sentences[w])}文字の文でした。相手の${esc(state.names[1-w])}さんには、6枚のうち<b>${r.correct.length}枚</b>が伝わりました。</p>
+ ${r.correct.length?`<p class="ok">伝わったカード</p><ul>${r.correct.map(i=>`<li>${card(i)}</li>`).join("")}</ul>`:`<p class="ng">伝わったカードはありませんでした。</p>`}
+ ${miss.length?`<p class="ng">伝わらなかったカード</p><ul>${miss.map(i=>`<li>${card(i)}</li>`).join("")}</ul>`:`<p class="ok">6枚すべてが伝わりました。</p>`}
+ <p>重なりは<b>${r.hitEdges.length}本</b>です。${r.hitEdges.length?"伝わったカード同士が、"+r.hitEdges.map(([a,b])=>`「${CATS[a]}と${CATS[b]}」`).join("、")+"でつながりました。カードが一つの場面として重なった、ということです。":"伝わったカード同士のつながりは、まだありませんでした。"}</p>
+ <div class="calc"><b>${esc(state.names[w])}さんの書く得点　${r.writerPoints}点</b><br>
+ 伝わったカード ${r.correct.length}枚 × 3点 ＝ ${r.contextPoints}点<br>
+ 重なり ${r.hitEdges.length}本 × 2点 ＝ ${r.overlapPoints}点<br>
+ 短さの点 ＝ ${r.compression}点${r.compression?"（3枚以上を短い文で伝えました）":"（3枚以上を、もっと短く伝えると付きます）"}<br>
+ <b>${esc(state.names[1-w])}さんの読む得点　${r.readerPoints}点</b><br>
+ 当てたカード ${r.correct.length}枚 × 2点 － 読み違え ${r.wrong}枚 × 1点 ＝ ${r.readerPoints}点</div>`;
+}
+function finalDetail(){
+ const t=[totalsFor(0),totalsFor(1)],[a,b]=state.scores,winner=a===b?-1:(a>b?0:1);
+ let best=null;
+ state.history.forEach(h=>[0,1].forEach(w=>{if(!best||h.result.byWriter[w].writerPoints>best.r.writerPoints)best={h,w,r:h.result.byWriter[w]}}));
+ const why=winner<0?`二人の合計が同じ${a}点でした。書く得点は${esc(state.names[0])}さん${t[0].write}点、${esc(state.names[1])}さん${t[1].write}点。読む得点は${t[0].read}点と${t[1].read}点で、最後まで並びました。`
+  :`${esc(state.names[winner])}さんが${Math.abs(a-b)}点多く取りました。書く得点は${esc(state.names[0])}さん${t[0].write}点、${esc(state.names[1])}さん${t[1].write}点。読む得点は${esc(state.names[0])}さん${t[0].read}点、${esc(state.names[1])}さん${t[1].read}点です。勝敗は、相手を困らせたからではありません。自分の文がどれだけ伝わり、相手の文をどれだけ読めたか、その合計で決まりました。`;
+ return `<section class="panel detail"><h3>この対戦の、詳しい説明</h3>
+ <p><b>どうして、この勝敗になったのか。</b></p><p>${why}</p>
+ ${[0,1].map(i=>`<div class="calc"><b>${esc(state.names[i])}さん　合計${state.scores[i]}点</b><br>
+ 書く得点 ${t[i].write}点 ＋ 読む得点 ${t[i].read}点 ＝ ${state.scores[i]}点<br>
+ 自分のカードは30枚のうち${t[i].sent}枚が伝わり、重なりは${state.overlaps[i]}本、短さの点は${t[i].comp}点でした。<br>
+ 相手のカードは30枚のうち${t[i].got}枚を当て、読み違えは${t[i].wrong}枚でした。</div>`).join("")}
+ <p><b>点の数え方。</b>書く人は、伝わったカード1枚で3点、カード同士の重なり1本で2点、3枚以上を短く伝えると短さの点が付きます。読む人は、当てたカード1枚で2点、読み違え1枚で−1点です。だから1つの文では協力で、相手が当てると二人とも点が入ります。</p>
+ ${best?`<p><b>一番伝わった一文</b>は、第${best.h.round}幕の${esc(state.names[best.w])}さんの文でした。6枚のうち${best.r.correct.length}枚が伝わり、重なり${best.r.hitEdges.length}本、書く得点${best.r.writerPoints}点です。</p><div class="sent">「${esc(best.h.sentences[best.w])}」</div>`:""}
+ <h3>幕ごとの説明</h3>
+ ${state.history.map(h=>`<h4>第${h.round}幕　この幕の得点は、${esc(state.names[0])}さん${h.result.delta[0]}点、${esc(state.names[1])}さん${h.result.delta[1]}点</h4>${detailCard(h,0)}${detailCard(h,1)}`).join("")}
+ </section>`;
+}
 function renderFinal(){
  const [a,b]=state.scores, winner=a===b?-1:(a>b?0:1);
  app.innerHTML=header()+scorebar()+`<section class="final"><div class="crown">${winner<0?"重":"勝"}</div>
  <div class="kicker">FINAL</div><h2>${winner<0?"二つの文脈は、<br>完全に重なった。":esc(state.names[winner])+"の勝ち。"}</h2>
  <p>${esc(state.names[0])}　${a}点・重なり${state.overlaps[0]}　「${titleFor(0)}」<br>${esc(state.names[1])}　${b}点・重なり${state.overlaps[1]}　「${titleFor(1)}」</p></section>
- <section class="panel"><h3>五幕の一文</h3>${state.history.map(h=>`<div class="history"><small>第${h.round}幕</small><br>${esc(state.names[0])}「${esc(h.sentences[0])}」<br>${esc(state.names[1])}「${esc(h.sentences[1])}」</div>`).join("")}</section>
+ ${finalDetail()}
  <button class="btn red" id="again" style="width:100%">もう一度、別の文脈で</button>`;
  $("#again").onclick=()=>doAction({kind:"rematch",round:state.round});
 }
